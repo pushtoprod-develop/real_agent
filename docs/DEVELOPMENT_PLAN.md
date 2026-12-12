@@ -145,6 +145,7 @@ Local PostgreSQL uses emulated identities and cannot prove real Supabase behavio
 ## Netlify deployment preparation (2026-12-12)
 
 - [x] Add a secret-free `netlify.toml` with the Next.js SSR build command, `.next` publish directory and Node.js 24 runtime.
+- [x] Configure Netlify secret scanning to omit only intentionally public `NEXT_PUBLIC_*` configuration values; the server-only Supabase secret remains scanned.
 - [x] Verify the production build with `npm run build`.
 - [x] Push the initial application commit to the configured GitHub `main` branch.
 - [ ] Connect the GitHub repository to Netlify and configure production environment variables.
