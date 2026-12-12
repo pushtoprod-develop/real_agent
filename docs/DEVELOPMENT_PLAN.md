@@ -141,3 +141,12 @@ Local PostgreSQL uses emulated identities and cannot prove real Supabase behavio
 - [x] Show the verified account email and provide sign-out in the workspace profile menu; verified against a temporary Supabase account.
 
 - [x] Display the verified agency name in the dashboard and workspace navigation; verified dashboard isolation with two temporary live test agencies.
+
+## Netlify deployment preparation (2026-12-12)
+
+- [x] Add a secret-free `netlify.toml` with the Next.js SSR build command, `.next` publish directory and Node.js 22.13 runtime.
+- [x] Verify the production build with `npm run build`.
+- [x] Push the initial application commit to the configured GitHub `main` branch.
+- [ ] Connect the GitHub repository to Netlify and configure production environment variables.
+- [ ] Update Supabase Auth Site URL and callback allowlist for the deployed HTTPS origin.
+- [ ] Re-run hosted Auth, agency isolation, billing lifecycle, image storage and mobile verification before onboarding real agencies.
