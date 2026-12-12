@@ -1,0 +1,143 @@
+# Development plan
+
+| Phase                 | Scope                                                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1. Foundation         | Scaffold, design tokens, workspace shell, route previews, fictional dashboard, test tooling and project docs          |
+| 2. Property inventory | Validated forms, search and filters, scalable listing, add/edit/detail and archive/restore backed by demo persistence |
+| 3. Customers          | Customer CRUD, validated requirement management, search and filters                                                   |
+| 4. Matching           | Eligibility, scoring, explanations, shortlisting and WhatsApp sharing                                                 |
+| 5. Supabase           | Email authentication, membership, RLS, private image storage, migrations and generated types                          |
+| 6. Pilot readiness    | Security and responsive verification, CI/CD, Vercel and onboarding                                                    |
+| 7. Future features    | Evaluate catalogue, reminders, importing, billing and mobile features after feedback                                  |
+
+## Phase 1 implementation
+
+- [x] Configure Next.js, strict TypeScript, Tailwind, Geist, shadcn, linting and formatting.
+- [x] Add landing and five workspace routes with dashboard, responsive navigation and demo profile.
+- [x] Add shared fictional data, derived statistics and read-only module previews.
+- [x] Add Vitest, React Testing Library and Playwright coverage.
+- [x] Document architecture, product scope, database plan and agent conventions.
+
+## Phase 1 verification
+
+- Formatting, ESLint, TypeScript and the production build passed on Node.js 24.
+- Vitest passed all 3 unit and component tests.
+- Playwright passed both Chromium projects. The tests exercise all five workspace routes, desktop collapse, mobile drawer dismissal, the profile menu and horizontal overflow.
+
+## Phase 2 inventory
+
+- [x] Add the typed property model, validation, versioned browser repository and 34 fictional listings.
+- [x] Implement inventory search, filters, sorting, pagination, desktop table and mobile cards and filter sheet.
+- [x] Implement create, detail and edit routes, plus archive confirmation and restoration.
+- [x] Share property data with the dashboard and scripted matching preview.
+- [x] Cover validation, formatting, queries, persistence and component interactions with automated tests.
+
+## Phase 2 verification
+
+- Formatting, lint, TypeScript and the production build passed.
+- Vitest passed all 14 tests, including 8 unit and 6 component tests.
+- Playwright passed all 4 tests across desktop and mobile Chromium. The lifecycle tests cover adding, searching, editing, reloading, archiving, restoring and verifying dashboard totals. They also check pagination and horizontal overflow. The mobile run checks the filter drawer and rent range validation.
+
+The Phase 2 acceptance checklist is complete. Phase 3 starts with customer records and structured requirements. Browser-local persistence and access to fictional data remain demo limitations.
+
+## Phase 3 customers
+
+- [x] Add separate customer and requirement models, validated storage and 18 fictional customers.
+- [x] Add customer listing, search, combined filters, sorting, pagination, and create, edit and details routes.
+- [x] Support multiple locality and BHK preferences, conditional fields, transaction-specific budgets and archive/restore.
+
+## Phase 4 matching
+
+- [x] Add the shared eligibility, scoring, explanations and ranking engine.
+- [x] Connect matching to the existing inventory, customer routes and dashboard.
+- [x] Add ranked filters, shortlisting, eligibility reconciliation, and a privacy-filtered WhatsApp preview and clipboard fallback.
+
+## Phase 3 and 4 verification
+
+- [x] Customer and property data persist across refreshes. Browser tests cover creating requirements, sale and rental matching, reduced budgets, reserved properties, and customer archive and restore.
+- [x] Unit and component tests cover tenant eligibility, criterion scores and explanations, display rounding, deterministic ties, shortlist updates, safe message fields and clipboard fallback.
+- [x] Formatting, strict TypeScript, production build, all 31 Vitest checks and all 8 Playwright checks passed. ESLint exited successfully with four warnings in a generated workspace hook.
+- [x] Dashboard and customer match counts use repository data and the shared engine.
+
+The next phase is Supabase integration. Preserve the repository contracts, implement authenticated agency membership and PostgreSQL row-level security, and verify isolation before handling real records.
+
+## Demo data cleanup
+
+New workspaces start empty. Existing bundled sample records are removed by their original IDs when each browser repository loads. User-created records are retained, and automated fixtures live under `tests/fixtures`.
+
+## Product walkthrough
+
+The standalone workflow under `demo/` records the existing application with isolated fictional data and produces a narrated cut, silent cut, narration track, thumbnail and English captions. See [regeneration instructions](../demo/README.md).
+
+## Instagram Reel #01
+
+The 30-second vertical promo, English cover, subtitles, narration and post copy are under `marketing/instagram/reel-01/`. A clean Chromium recording verified both exact matches, exclusion of the over-budget property, shortlisting and the WhatsApp draft. FFprobe confirmed the 1080 × 1920, 30 fps MP4 with H.264 and AAC. See [regeneration instructions](../marketing/instagram/reel-01/README.md).
+
+## Subscription groundwork
+
+- [x] Inspect Auth, agency membership, database persistence and RLS prerequisites.
+- [x] Add central price catalogue and public monthly and annual pricing.
+- [x] Add trial, expiry, cancellation, renewal, entitlement and revenue rules with unit tests.
+- [ ] Implement and verify Supabase Auth, agency provisioning, property and customer persistence, RLS and secure export.
+- [ ] Add versioned billing migrations, atomic founding allocation and database enforcement.
+- [x] Add owner billing, protected platform administration, manual payment verification and audit ledger. Revenue reporting remains pending.
+- [ ] Run cross-tenant, transactional and end-to-end billing verification.
+
+The public demo route has been removed. Authenticated agency persistence and owner billing requests use the linked Supabase workspace; platform administration and payment verification remain separate launch gates. See [billing architecture](BILLING_ARCHITECTURE.md) and [admin operations](ADMIN_OPERATIONS.md).
+
+Verification for the implemented slice passed with strict TypeScript, formatting, the production build, 39 Vitest tests and 10 Playwright tests. ESLint reported zero errors and four existing warnings in a generated workspace hook. A local production server also rendered both configured contact links using a fictional email address. Database security and operational billing tests are pending the backend.
+
+## Supabase and billing implementation in progress
+
+- [x] Add a draft agency, membership and subscription migration with atomic seven-day trial creation, owner-scoped billing reads and idempotent owner requests.
+- [x] Add Supabase SSR client, session refresh, login, registration, agency creation and an owner billing request screen.
+- [x] Execute the migration and initial ownership, expired-access and duplicate-request checks against an isolated PostgreSQL 15 instance with an emulated Supabase Auth identity.
+- [ ] Configure a Supabase project and verify full Auth and RLS behavior against Supabase, including real JWTs and concurrency.
+- [x] Connect validated Supabase-backed property and customer repositories and protect normal workspace routes. Database mutations run through server-only, agency- and subscription-checked transactions; customer and requirement changes are atomic.
+- [ ] Verify actual Supabase authentication and RLS with real JWTs, concurrent requests and a configured test project. Configure image storage policies and secure export.
+- [x] Complete the trusted manual payment activation workflow, protected administration and payment/audit records. Subscription notifications and revenue reporting remain pending.
+
+The adapters were tested against an isolated PostgreSQL instance with an emulated Auth identity and then connected to a live Supabase project. The server-only secret key is required for transactional writes. Trial and active-period checks reject writes after expiry; current live JWT boundary tests and operational gates remain in [P0 launch readiness](P0_LAUNCH_READINESS.md). Do not onboard real customers until those gates are complete.
+
+## Live integration security work
+
+### RC1 feature freeze and final verification (2026-12-12)
+
+- [x] Freeze the MVP feature set without adding new business modules.
+- [x] Record the hosted Supabase project status, migration history and Advisor findings.
+- [x] Run the current local format, typecheck, unit/component, lint and production-build checks.
+- [x] Run the available Playwright desktop/mobile checks; keep staging-dependent workflows explicitly skipped.
+- [ ] Complete real-JWT isolation, email delivery, paid lifecycle, rate-limit, backup/restore, scale and physical-device evidence.
+
+The RC1 decision is **CONDITIONAL for restricted demonstrations** and **NO-GO for
+paid production onboarding** until the external evidence gates are recorded. See
+[RELEASE_CANDIDATE_RC1.md](RELEASE_CANDIDATE_RC1.md).
+
+### Demo-readiness update (2026-12-10)
+
+- [x] Keep fictional Prime Properties fixtures isolated to tests and recording scripts.
+- [x] Remove the public demo entry point and protect normal workspace routes with Supabase Auth.
+- [x] Redirect newly created agencies to an onboarding checklist in the dashboard.
+- [x] Include the current workspace agent and agency identity in prepared WhatsApp drafts.
+- [x] Add persistent property image uploads, saved shortlists and editable agent profile details.
+- [ ] Verify image/shortlist lifecycles with current live JWTs and complete scale testing before onboarding real agencies.
+
+- [x] Explicitly revoke direct tenant-table writes and remove permissive property write policies; privileged writes remain server-only.
+- [x] Add email callback, password recovery and an owner-only JSON data export, with local authorization checks.
+- [x] Document staging setup, Auth configuration, recovery and security verification in [SUPABASE_STAGING.md](SUPABASE_STAGING.md).
+- [ ] Configure a dedicated Supabase staging project, generate types and verify real Auth/JWT sessions, direct API tenant isolation, callback delivery, expired/paid transitions and persistence across devices.
+- [x] Enforce database-side grace/read/export-only boundaries for workspace reads, shortlist writes and image Storage writes; owner export uses a server-only path.
+- [ ] Add distributed rate limiting, test backups/restoration, enable leaked-password protection and complete an independent security review.
+
+Local PostgreSQL uses emulated identities and cannot prove real Supabase behavior. Do not onboard real users until the outstanding security gates are complete.
+
+## Initial live Supabase checks
+
+- [x] Link the newly created test project, apply all versioned migrations, and generate database types.
+- [x] Verify real Auth sessions and two-agency API isolation with temporary test accounts, seven-day trial creation and expiry; remove the temporary data.
+- [x] Verify sign-in, agency onboarding, property persistence, customer creation and matching in a browser against the hosted test database; remove the test records.
+- [ ] Verify actual email confirmation and password recovery, paid access and the remaining security and operational gates. Review [P0 launch readiness](P0_LAUNCH_READINESS.md) and test backup recovery before real onboarding.
+
+- [x] Show the verified account email and provide sign-out in the workspace profile menu; verified against a temporary Supabase account.
+
+- [x] Display the verified agency name in the dashboard and workspace navigation; verified dashboard isolation with two temporary live test agencies.

@@ -1,0 +1,35 @@
+# Database design
+
+The following schema is planned for Supabase integration. Phase 1 reads TypeScript fixtures.
+
+| Table                       | Relationships and constraints                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| agencies                    | UUID primary key and unique slug                                                                        |
+| profiles                    | Auth user as primary key                                                                                |
+| agency_members              | Agency and user foreign keys, unique pair, owner or agent role                                          |
+| properties                  | Agency and creator references, positive integer INR, validated type and availability, archive timestamp |
+| property_images             | Composite agency and property reference, storage path and display order                                 |
+| customers                   | Agency and creator references, validated status, archive timestamp                                      |
+| customer_requirements       | Composite agency and customer reference, validated transaction, positive maximum and valid budget range |
+| requirement_localities      | Composite agency and requirement reference, unique normalised locality per requirement                  |
+| requirement_bhk_preferences | Composite agency and requirement reference, unique positive BHK per requirement                         |
+
+Use UUIDs, UTC timestamps and composite references to preserve agency consistency. Index membership lookups, agency-scoped inventory eligibility filters, active customer lists and foreign keys. Derive match scores when requested.
+
+Enable RLS on tenant-owned tables and private storage. Verify membership on reads and writes and reserve agency administration for owners. Create agency and initial owner membership atomically. Test with two independent agencies and validate signed image access before handling real data.
+
+## Phase 2 property model
+
+The demo model uses UUIDs for listing and agency identifiers, ISO UTC timestamps, explicit transaction, property and availability enums, and positive safe integers for INR prices. Keep `land_area_sqft` separate from `carpet_area_sqft` in the future PostgreSQL schema so plot measurements keep their meaning. Residential listings require an integer BHK from 1 to 20. Offices and shops may have furnishing, while plots and warehouses omit it. Empty optional text is normalised and owner phones accept Indian mobile or international format.
+
+Archive and restore update `archived_at` and `updated_at`. Availability remains independent, and archived listings must be restored before editing. Image placeholders carry display metadata only.
+
+## Customer and requirement model
+
+Customer identity has its own immutable UUID and agency reference. Requirements have independent UUIDs and composite agency/customer ownership. The prototype supports one active requirement in the UI and stores requirements as an independent collection. A future partial unique index on agency and customer for active requirements can enforce that invariant. Keep requirements when customers are archived and exclude archived customers from matching until restored.
+
+Locality preferences use case and whitespace normalisation and BHK preferences use unique integers. Store optional minimum and required maximum budgets as positive integer rupees. Use `minimum_land_area_sqft` for plots and `minimum_carpet_area_sqft` for buildings.
+
+## Billing
+
+Billing stores monetary amounts in integer INR paise. Agency membership, business-data persistence and RLS remain prerequisites to writing deployable billing migrations. The planned relationships and constraints are described in [billing architecture](BILLING_ARCHITECTURE.md).
