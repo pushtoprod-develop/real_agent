@@ -144,7 +144,7 @@ Local PostgreSQL uses emulated identities and cannot prove real Supabase behavio
 
 ## Netlify deployment preparation (2026-12-12)
 
-- [x] Add a secret-free `netlify.toml` with the Next.js SSR build command, `.next` publish directory and Node.js 22.13 runtime.
+- [x] Add a secret-free `netlify.toml` with the Next.js SSR build command, `.next` publish directory and Node.js 24 runtime.
 - [x] Verify the production build with `npm run build`.
 - [x] Push the initial application commit to the configured GitHub `main` branch.
 - [ ] Connect the GitHub repository to Netlify and configure production environment variables.
