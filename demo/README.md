@@ -9,6 +9,8 @@ Install Node.js 22.13+, Python 3, FFmpeg and FFprobe. The audio script defaults 
 ```sh
 npm ci
 npx playwright install chromium
+export APP_ENV=local NEXT_PUBLIC_WORKSPACE_MODE=demo
+export NEXT_PUBLIC_SUPABASE_URL='' NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY='' SUPABASE_SECRET_KEY=''
 npm run build
 npm run start -- --hostname 127.0.0.1 --port 3200
 ```

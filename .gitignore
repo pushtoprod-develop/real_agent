@@ -25,3 +25,4 @@ test-results/
 
 # Supabase CLI local project state
 /supabase/.temp/
+/supabase/.branches/

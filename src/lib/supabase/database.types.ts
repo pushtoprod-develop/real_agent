@@ -7,11 +7,6 @@ export type Json =
   | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "17.1";
-  };
   public: {
     Tables: {
       agencies: {
@@ -21,7 +16,6 @@ export type Database = {
           name: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -43,7 +37,6 @@ export type Database = {
           role: string;
           user_id: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           created_at?: string;
@@ -77,7 +70,6 @@ export type Database = {
           requested_by: string;
           status: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           billing_interval?: string | null;
@@ -120,16 +112,15 @@ export type Database = {
           agency_id: string;
           created_at: string;
           customer_id: string;
-          data: NonNullable<Json>;
+          data: Json;
           id: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           created_at?: string;
           customer_id: string;
-          data: NonNullable<Json>;
+          data: Json;
           id: string;
           updated_at?: string;
         };
@@ -137,7 +128,7 @@ export type Database = {
           agency_id?: string;
           created_at?: string;
           customer_id?: string;
-          data?: NonNullable<Json>;
+          data?: Json;
           id?: string;
           updated_at?: string;
         };
@@ -155,22 +146,21 @@ export type Database = {
         Row: {
           agency_id: string;
           created_at: string;
-          data: NonNullable<Json>;
+          data: Json;
           id: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           created_at?: string;
-          data: NonNullable<Json>;
+          data: Json;
           id: string;
           updated_at?: string;
         };
         Update: {
           agency_id?: string;
           created_at?: string;
-          data?: NonNullable<Json>;
+          data?: Json;
           id?: string;
           updated_at?: string;
         };
@@ -192,7 +182,6 @@ export type Database = {
           slot: number;
           subscription_id: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           allocated_at?: string;
@@ -242,7 +231,6 @@ export type Database = {
           verified_at: string;
           verified_by: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           amount_minor: number;
@@ -301,7 +289,6 @@ export type Database = {
           plan_code: string;
           usage_limit: number | null;
         };
-        ComputedFields: never;
         Insert: {
           feature_key: string;
           is_enabled: boolean;
@@ -334,7 +321,6 @@ export type Database = {
           id: string;
           plan_code: string;
         };
-        ComputedFields: never;
         Insert: {
           amount_minor: number;
           billing_interval: string;
@@ -370,7 +356,6 @@ export type Database = {
           revoked_at: string | null;
           user_id: string;
         };
-        ComputedFields: never;
         Insert: {
           granted_at?: string;
           granted_by?: string | null;
@@ -394,7 +379,6 @@ export type Database = {
           user_id: string;
           whatsapp_phone: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           display_name?: string;
@@ -425,22 +409,21 @@ export type Database = {
         Row: {
           agency_id: string;
           created_at: string;
-          data: NonNullable<Json>;
+          data: Json;
           id: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           created_at?: string;
-          data: NonNullable<Json>;
+          data: Json;
           id: string;
           updated_at?: string;
         };
         Update: {
           agency_id?: string;
           created_at?: string;
-          data?: NonNullable<Json>;
+          data?: Json;
           id?: string;
           updated_at?: string;
         };
@@ -464,7 +447,6 @@ export type Database = {
           property_id: string;
           storage_path: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           alt?: string;
@@ -508,7 +490,6 @@ export type Database = {
           customer_id: string;
           property_id: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           created_at?: string;
@@ -557,7 +538,6 @@ export type Database = {
           reason: string;
           subscription_id: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           created_at?: string;
@@ -593,7 +573,6 @@ export type Database = {
           is_public: boolean;
           name: string;
         };
-        ComputedFields: never;
         Insert: {
           code: string;
           is_available?: boolean;
@@ -631,7 +610,6 @@ export type Database = {
           trial_started_at: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           agency_id: string;
           agreed_amount_minor?: number | null;
@@ -727,7 +705,7 @@ export type Database = {
         }[];
       };
       admin_list_billing_requests: {
-        Args: Record<PropertyKey, never>;
+        Args: never;
         Returns: {
           agency_id: string;
           agency_name: string;
@@ -763,10 +741,7 @@ export type Database = {
         };
         Returns: string;
       };
-      assert_workspace_mutation: {
-        Args: Record<PropertyKey, never>;
-        Returns: undefined;
-      };
+      assert_workspace_mutation: { Args: never; Returns: undefined };
       create_agency: { Args: { agency_name: string }; Returns: string };
       mutate_shortlist: {
         Args: {

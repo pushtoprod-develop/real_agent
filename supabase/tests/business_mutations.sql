@@ -30,7 +30,7 @@ do $$ begin
 end $$;
 reset role;
 do $$ begin
- if (select count(*) from public.customers) <> 1 or (select count(*) from public.customer_requirements) <> 1 then raise exception 'Customer transaction inconsistent'; end if;
+ if (select count(*) from public.customers where agency_id=current_setting('test.agency_a')::uuid) <> 1 or (select count(*) from public.customer_requirements where agency_id=current_setting('test.agency_a')::uuid) <> 1 then raise exception 'Customer transaction inconsistent'; end if;
 end $$;
 update public.subscriptions set trial_ends_at=now()-interval '1 second',trial_started_at=now()-interval '8 days' where agency_id=:'a_aid';
 set local role service_role;

@@ -4,11 +4,7 @@ export class WorkspaceError extends Error {}
 
 const eventName = "propvia:workspace-update";
 export function isSupabaseWorkspace() {
-  return Boolean(
-    process.env.NEXT_PUBLIC_WORKSPACE_MODE === "supabase" ||
-    process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-  );
+  return process.env.NEXT_PUBLIC_WORKSPACE_MODE !== "demo";
 }
 export async function invokeWorkspace(action: Operation) {
   const { workspaceAction } = await import("./actions");

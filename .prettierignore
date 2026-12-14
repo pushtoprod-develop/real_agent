@@ -9,3 +9,6 @@ next-env.d.ts
 playwright-report/
 test-results/
 .DS_Store
+
+# Generated local agent workflow runtime
+.github/modernize/.runtime/

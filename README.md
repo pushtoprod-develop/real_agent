@@ -1,23 +1,10 @@
 # Propvia
 
-**Manage. Match. Close.** Propvia is a workspace for independent real estate agents and small agencies. Authenticated workspaces start with an empty inventory and customer list; fictional fixtures are kept only for automated tests and the recording scripts.
+**Manage. Match. Close.** Propvia is a workspace for independent real estate agents and small agencies. Authenticated workspaces start with an empty inventory and customer list; fictional fixtures are available for local testing and demos.
 
 ## Local development
 
-Use Node.js 22.13 or newer and npm. Next.js App Router, React, strict TypeScript, Tailwind CSS, shadcn/ui, Geist and Lucide power the frontend. Vitest, React Testing Library and Playwright cover the foundation.
-
-```sh
-npm ci
-npm run dev
-```
-
-Open http://localhost:3000. The application requires Supabase configuration for authenticated agency workspaces; use `.env.example` for the required variables.
-
-To test from a phone on the same Wi-Fi, open the host computer's LAN address
-(for example `http://192.168.29.242:3000`). `npm run dev` binds to the LAN
-interface and allows the current development HMR origin. If the router assigns
-a different address, set `NEXT_ALLOWED_DEV_ORIGINS` to a comma-separated list
-of allowed hostnames/IPs before starting the server.
+Use Node.js 22.13 or newer, Docker and Supabase CLI 2.117.0. Run `npm ci` and `npm run db:start`, then set up `.env.local` with local keys from `npm run db:status`. Run `npm run db:seed:local` and `npm run dev`. Open http://localhost:3000. See [Local development](docs/LOCAL_DEVELOPMENT.md) for exact setup, seed accounts, and commands.
 
 ## Checks
 
@@ -31,11 +18,11 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser suite starts the built app on port 3100 and checks desktop and mobile navigation. Use `npm run start` to run the production build locally.
+The browser suite builds and starts an isolated test app on port 3100 and checks desktop and mobile navigation. Use `npm run start` to run the production build locally.
 
 ## Deployment
 
-The intended hosting target is Vercel with the Next.js preset. Supabase authentication, agency isolation and storage policies must pass security tests before onboarding real users. See the [development plan](docs/DEVELOPMENT_PLAN.md).
+Use separate Supabase projects for hosted staging and production. See [Environment setup](docs/ENVIRONMENT_SETUP.md), [Database migrations](docs/DATABASE_MIGRATIONS.md), and the [Deployment checklist](docs/DEPLOYMENT.md).
 
 ## Try the property inventory
 
@@ -59,12 +46,6 @@ Use the authenticated workspace for customer and listing data. See [matching rul
 ## Pricing and billing
 
 Open `/pricing` to compare planned monthly and annual pricing. Set `BILLING_CONTACT_EMAIL` before running the app to show email links for agency enquiries. The app does not collect payments; activation remains a reviewed operational step. See the [billing architecture](docs/BILLING_ARCHITECTURE.md) and [P0 launch readiness](docs/P0_LAUNCH_READINESS.md).
-
-## Supabase integration draft
-
-Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and the server-only `SUPABASE_SECRET_KEY` for the draft authenticated workspace. Apply all migrations in `supabase/migrations` to a test Supabase project in order. Agency creation starts a seven-day trial immediately. Never expose the secret key in client code.
-
-With Supabase configured, property and customer screens use validated, agency-scoped database repositories; without it, they use isolated browser demo storage. Persistent shortlists, private image Storage, profile settings and owner-only JSON export are implemented. Live email delivery, current-JWT isolation, paid activation, distributed rate limiting and backup/restore remain launch gates; see [P0 launch readiness](docs/P0_LAUNCH_READINESS.md) and [staging verification](docs/SUPABASE_STAGING.md). Do not onboard real customers until those gates are verified.
 
 ## Release Candidate 1 status
 

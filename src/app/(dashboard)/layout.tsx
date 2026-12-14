@@ -13,30 +13,6 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }: LayoutProps<"/">) {
   const configured = supabaseConfig();
-  if (
-    !configured &&
-    (process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-      process.env.NEXT_PUBLIC_WORKSPACE_MODE === "supabase" ||
-      (process.env.NODE_ENV === "production" &&
-        process.env.NEXT_PUBLIC_WORKSPACE_MODE !== "demo"))
-  ) {
-    return (
-      <main className="mx-auto max-w-xl px-5 py-12" role="alert">
-        <h1 className="text-2xl font-bold">Workspace unavailable</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Workspace configuration is incomplete. Contact your administrator or
-          return to the account page.
-        </p>
-        <Link
-          className="mt-4 inline-block text-sm font-semibold underline"
-          href="/account"
-        >
-          Open account settings
-        </Link>
-      </main>
-    );
-  }
   let email: string | undefined;
   let agentName: string | undefined;
   let agencyName: string | undefined;

@@ -151,3 +151,12 @@ Local PostgreSQL uses emulated identities and cannot prove real Supabase behavio
 - [ ] Connect the GitHub repository to Netlify and configure production environment variables.
 - [ ] Update Supabase Auth Site URL and callback allowlist for the deployed HTTPS origin.
 - [ ] Re-run hosted Auth, agency isolation, billing lifecycle, image storage and mobile verification before onboarding real agencies.
+
+## Environment separation
+
+- [x] Validate local, staging and production configuration at build and runtime. Pin distinct hosted project identities and restrict demo mode to local.
+- [x] Add Docker-backed local DB commands, fictional subscription and billing fixtures, environment setup, immutable migration guidance, and gated GitHub release workflows.
+- [x] Apply all 16 migrations to fresh local Postgres and verify the reset path, repeatable seed, SQL authorization and regenerated types. The local schema diff found no changes in public, private or Storage. A local bootstrap provides the hosted platform function referenced by an existing migration.
+- [x] Run the unit suite and public-route Playwright checks. Confirm reset, SQL tests and browser tests reject production targets.
+- [x] Verify the isolated local HTTP stack on CLI 2.117.0. The local launcher ignores existing linked-project metadata. Current-JWT and browser checks covered registration, PKCE confirmation through the local inbox, seeded sign-in, agency isolation, inventory and customer reads, shortlist writes, subscription rules, owner export, billing admin access, and private Storage uploads and signed reads.
+- [ ] Configure approved hosted projects, GitHub environments and reviewers, production backup evidence, Vercel scopes and SMTP. Compare current hosted migration history and drift, then verify staging Auth, Storage, current-JWT isolation and release smoke checks.
