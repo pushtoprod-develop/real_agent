@@ -4,14 +4,14 @@ Use Node 22.13+ (CI uses 24), npm, a local Docker engine, and Supabase CLI 2.117
 
 1. Run `npm ci`. Run `npm run db:start` from the repository root.
 2. Create `.env.local` from `.env.example`. If your existing `.env.local` is reserved for another environment, use `.env.development.local` for these local values. Next loads that file first in development. Use `npm run db:status` to read the local publishable and secret keys. The legacy `anon` and `service_role` keys also work. Keep the secret server-side. Leave hosted project references empty.
-3. Run `npm run db:seed:local` and `npm run dev`. Open http://localhost:3000. Studio is at http://localhost:54323 and the email inbox is at http://localhost:54324. Register with a fictional address, open the confirmation email in the local inbox and follow the link. Test reset emails through the same inbox.
-4. Use the seeded accounts below or create another fictional agency. Add a property image through the property editor, refresh and verify signed image access. Verify that a second agency cannot see the first agency's image, inventory, customers or shortlists. No image binaries are seeded. Use a small fictional JPG or PNG.
+3. For browser authentication, create a Google Web OAuth client for local testing. Register `http://127.0.0.1:54321/auth/v1/callback` with Google. Export `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` in the shell that starts Supabase. If the stack is already up, run `npm run db:stop` and `npm run db:start` to apply the provider settings.
+4. Run `npm run dev` and open the exact `APP_URL`, normally http://localhost:3000. Choose **Continue with Google** and sign in with a Google OAuth test user. Create a fictional agency and verify property upload and agency isolation with a second test user. Studio is at http://localhost:54323.
 5. Work on a `feature/*` branch based on `develop`. Add a new migration for schema changes, apply it locally, regenerate types, implement app changes and run the checks in the README before opening a PR to `develop`.
 6. Run `npm run db:stop` when finished. It retains local data.
 
 ## Seed scenarios
 
-Use `Local-Propvia-Only-2026!` for these preconfirmed **local-only** accounts. Each agency has fictional inventory, a customer, a requirement and a persistent shortlist.
+Run `npm run db:seed:local` for database fixtures. These fictional identities support direct SQL checks. Browser sign-in uses Google test users. Each seeded agency has fictional inventory, a customer, a requirement and a persistent shortlist.
 
 | Account                   | Scenario                                                          |
 | ------------------------- | ----------------------------------------------------------------- |
@@ -22,7 +22,7 @@ Use `Local-Propvia-Only-2026!` for these preconfirmed **local-only** accounts. E
 | `export@propvia.example`  | Explicit EXPIRED status and owner export                          |
 | `admin@propvia.example`   | Platform billing administrator                                    |
 
-Try edits as trial and paid users, read-only access during grace, export after expiry, and manual billing at `/admin/billing`. Compare two agency accounts in separate browser sessions. The seed is transactional and skips existing fixture accounts. To renew the relative dates, reset your disposable local database and rerun the seed.
+Use SQL checks for the seeded subscription scenarios. For browser coverage, use two Google test identities with separate agencies and configure the test subscription state in your local database. The seed is transactional and skips existing fixture accounts. To renew the relative dates, reset your disposable local database and rerun the seed.
 
 ## Commands
 
@@ -40,6 +40,6 @@ Try edits as trial and paid users, read-only access during grace, export after e
 
 Use the npm commands even if this checkout has been linked to a hosted project. They run the CLI with an isolated copy of the local configuration and migrations, so the CLI cannot inherit image versions from the old link. If an image registry is unavailable, `npm run db:start:postgres` still supports SQL verification and type generation. Auth, HTTP repositories, Storage uploads and email require the full stack.
 
-For mobile LAN UI checks set `NEXT_ALLOWED_DEV_ORIGINS` to the phone-visible host address before running `npm run dev`. Keep the server-to-Supabase connection on loopback. Confirmation and recovery links use the canonical loopback origin, so open them on the development host. Keep LAN access on a trusted development network.
+For mobile LAN UI checks set `NEXT_ALLOWED_DEV_ORIGINS` to the phone-visible host address before running `npm run dev`. Keep the server-to-Supabase connection on loopback. Complete Google OAuth on the development host using the canonical loopback origin. Keep LAN access on a trusted development network.
 
 For an isolated browser demo set `APP_ENV=local` and `NEXT_PUBLIC_WORKSPACE_MODE=demo`, and clear the URL and both keys. Playwright builds an isolated app on port 3100 with synthetic loopback keys for public routes and anonymous access checks.

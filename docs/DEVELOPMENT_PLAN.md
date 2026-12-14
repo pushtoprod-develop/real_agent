@@ -160,3 +160,10 @@ Local PostgreSQL uses emulated identities and cannot prove real Supabase behavio
 - [x] Run the unit suite and public-route Playwright checks. Confirm reset, SQL tests and browser tests reject production targets.
 - [x] Verify the isolated local HTTP stack on CLI 2.117.0. The local launcher ignores existing linked-project metadata. Current-JWT and browser checks covered registration, PKCE confirmation through the local inbox, seeded sign-in, agency isolation, inventory and customer reads, shortlist writes, subscription rules, owner export, billing admin access, and private Storage uploads and signed reads.
 - [ ] Configure approved hosted projects, GitHub environments and reviewers, production backup evidence, Vercel scopes and SMTP. Compare current hosted migration history and drift, then verify staging Auth, Storage, current-JWT isolation and release smoke checks.
+
+## Google authentication
+
+- [x] Replace account entry with Supabase Google OAuth and reuse the canonical PKCE callback. Remove the app’s password and recovery screens.
+- [ ] Configure Google OAuth clients for local, staging and production. Verify new and returning accounts and existing agency membership on staging before disabling hosted email sign-in.
+
+- [x] Show an existing-workspace message when a returning Google user enters through registration. Keep the authenticated session available and show the Sign in link.

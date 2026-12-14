@@ -39,6 +39,26 @@ function localCli(args, options) {
   for (const file of ["config.toml", "roles.sql", "migrations"]) {
     cpSync(join("supabase", file), join(inputs, file), { recursive: true });
   }
+  if (operation === "start") {
+    const { GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET } = options.env;
+    if (Boolean(GOOGLE_OAUTH_CLIENT_ID) !== Boolean(GOOGLE_OAUTH_CLIENT_SECRET))
+      throw new Error(
+        "Set both local Google OAuth credentials before starting Supabase.",
+      );
+    if (GOOGLE_OAUTH_CLIENT_ID && GOOGLE_OAUTH_CLIENT_SECRET) {
+      const configPath = join(inputs, "config.toml");
+      const provider = [
+        "",
+        "[auth.external.google]",
+        "enabled = true",
+        'client_id = "env(GOOGLE_OAUTH_CLIENT_ID)"',
+        'secret = "env(GOOGLE_OAUTH_CLIENT_SECRET)"',
+        'redirect_uri = "http://127.0.0.1:54321/auth/v1/callback"',
+        "",
+      ].join("\n");
+      writeFileSync(configPath, readFileSync(configPath, "utf8") + provider);
+    }
+  }
   return execFileSync("supabase", [...args, "--workdir", workdir], options);
 }
 

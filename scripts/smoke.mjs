@@ -9,7 +9,8 @@ if (
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 for (const [path, status, marker] of [
   ["/", 200, "Manage. Match. Close."],
-  ["/login", 200, "Welcome back"],
+  ["/login", 200, "Continue with Google"],
+  ["/register", 200, "Continue with Google"],
   ["/pricing", 200, "Propvia"],
   ["/api/export", 401, null],
 ]) {

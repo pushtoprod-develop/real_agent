@@ -8,12 +8,11 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
     const { data } = await client.auth.getClaims();
     if (data?.claims?.sub) redirect("/dashboard");
   }
-  const { error, check, expired } = await searchParams;
+  const { error, expired } = await searchParams;
   return (
     <AuthForm
       mode="login"
       error={typeof error === "string" ? error : undefined}
-      check={typeof check === "string" ? check : undefined}
       expired={typeof expired === "string" ? expired : undefined}
     />
   );
