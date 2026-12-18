@@ -15,3 +15,6 @@ test-results/
 /.supabase-local/
 /supabase/.temp/
 /supabase/.branches/
+
+# Local MCP server config
+.mcp.json
