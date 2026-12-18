@@ -23,6 +23,7 @@
     "db:types": "node scripts/local-db.mjs types",
     "db:test": "node scripts/local-db.mjs test",
     "db:seed:local": "node scripts/local-db.mjs seed",
+    "db:seed:dummy": "node scripts/local-db.mjs dummy",
     "db:diff": "node scripts/local-db.mjs diff"
   },
   "dependencies": {

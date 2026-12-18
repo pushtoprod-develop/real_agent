@@ -12,5 +12,6 @@ test-results/
 .DS_Store
 
 # Supabase CLI local project state
+/.supabase-local/
 /supabase/.temp/
 /supabase/.branches/

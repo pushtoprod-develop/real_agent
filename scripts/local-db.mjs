@@ -33,9 +33,16 @@ let workdir;
 function localCli(args, options) {
   // CLI service image selection can read linked-project metadata even for
   // local commands. Copy only the versioned inputs into a clean workdir.
-  workdir = mkdtempSync(join(tmpdir(), "propvia-supabase-"));
+  // Service containers bind-mount files from this folder (such as the email
+  // template). Keep it inside the project for `start` so Docker runtimes that
+  // share only the home directory, such as Colima, can see it.
+  workdir =
+    operation === "start"
+      ? join(process.cwd(), ".supabase-local")
+      : mkdtempSync(join(tmpdir(), "propvia-supabase-"));
   const inputs = join(workdir, "supabase");
-  mkdirSync(inputs);
+  if (operation === "start") rmSync(workdir, { recursive: true, force: true });
+  mkdirSync(inputs, { recursive: true });
   for (const file of ["config.toml", "roles.sql", "migrations", "templates"]) {
     cpSync(join("supabase", file), join(inputs, file), { recursive: true });
   }
@@ -100,14 +107,14 @@ try {
   if (
     args.length ||
     (!Object.hasOwn(commands, operation) &&
-      !["test", "seed"].includes(operation))
+      !["test", "seed", "dummy"].includes(operation))
   ) {
     throw new Error(
       "Use a documented local DB command without additional arguments.",
     );
   }
   if (
-    ["reset", "test", "seed"].includes(operation) &&
+    ["reset", "test", "seed", "dummy"].includes(operation) &&
     ((process.env.APP_ENV && process.env.APP_ENV !== "local") ||
       (process.env.NEXT_PUBLIC_SUPABASE_URL &&
         process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321"))
@@ -143,14 +150,16 @@ try {
       delete env[name];
   }
 
-  if (operation === "test" || operation === "seed") {
+  if (["test", "seed", "dummy"].includes(operation)) {
     const files =
       operation === "seed"
         ? ["supabase/seed.sql"]
-        : [
-            "supabase/tests/foundation.sql",
-            "supabase/tests/business_mutations.sql",
-          ];
+        : operation === "dummy"
+          ? ["supabase/dummy-data.sql"]
+          : [
+              "supabase/tests/foundation.sql",
+              "supabase/tests/business_mutations.sql",
+            ];
     for (const file of files) {
       execFileSync(
         "docker",
@@ -199,5 +208,6 @@ try {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
-  if (workdir) rmSync(workdir, { recursive: true, force: true });
+  if (workdir && operation !== "start")
+    rmSync(workdir, { recursive: true, force: true });
 }

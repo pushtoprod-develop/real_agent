@@ -23,17 +23,18 @@ To try invitations in the browser, sign in as an agency admin, open **Settings â
 
 ## Commands
 
-| Command                     | Effect                                                              |
-| --------------------------- | ------------------------------------------------------------------- |
-| `npm run db:start`          | Start the full local Supabase stack                                 |
-| `npm run db:start:postgres` | Start only local Postgres for SQL checks and type generation        |
-| `npm run db:stop`           | Stop local services and retain data                                 |
-| `npm run db:status`         | Show local endpoints and keys                                       |
-| `npm run db:reset:local`    | Erase the local database and replay migrations                      |
-| `npm run db:seed:local`     | Insert fictional accounts and records into the local database       |
-| `npm run db:types`          | Regenerate and format public TypeScript database types              |
-| `npm run db:test`           | Run transactional SQL authorization tests in the local container    |
-| `npm run db:diff`           | Inspect differences between local migrations and the local database |
+| Command                     | Effect                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run db:start`          | Start the full local Supabase stack                                                               |
+| `npm run db:start:postgres` | Start only local Postgres for SQL checks and type generation                                      |
+| `npm run db:stop`           | Stop local services and retain data                                                               |
+| `npm run db:status`         | Show local endpoints and keys                                                                     |
+| `npm run db:reset:local`    | Erase the local database and replay migrations                                                    |
+| `npm run db:seed:local`     | Insert fictional accounts and records into the local database                                     |
+| `npm run db:seed:dummy`     | Add 50 properties and 10 customers to each local agency with fewer than 5 of each (safe to rerun) |
+| `npm run db:types`          | Regenerate and format public TypeScript database types                                            |
+| `npm run db:test`           | Run transactional SQL authorization tests in the local container                                  |
+| `npm run db:diff`           | Inspect differences between local migrations and the local database                               |
 
 Use the npm commands even if this checkout has been linked to a hosted project. They run the CLI with an isolated copy of the local configuration and migrations, so the CLI cannot inherit image versions from the old link. If an image registry is unavailable, `npm run db:start:postgres` still supports SQL verification and type generation. Auth, HTTP repositories, Storage uploads and email require the full stack.
 
