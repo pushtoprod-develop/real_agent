@@ -7,6 +7,7 @@ drop policy if exists customer_read on public.customers;
 drop policy if exists requirement_read on public.customer_requirements;
 drop policy if exists images_member_read on public.property_images;
 drop policy if exists shortlists_member_read on public.shortlists;
+drop policy if exists leads_read on public.leads;
 drop policy if exists property_images_read on storage.objects;
 drop policy if exists property_images_insert on storage.objects;
 drop policy if exists property_images_delete on storage.objects;
@@ -20,6 +21,8 @@ create policy requirement_read on public.customer_requirements
 create policy images_member_read on public.property_images
   for select to authenticated using (private.is_member(agency_id));
 create policy shortlists_member_read on public.shortlists
+  for select to authenticated using (private.is_member(agency_id));
+create policy leads_read on public.leads
   for select to authenticated using (private.is_member(agency_id));
 create policy property_images_read on storage.objects
   for select to authenticated using (
