@@ -11,7 +11,6 @@ for (const [path, status, marker] of [
   ["/", 200, "Manage. Match. Close."],
   ["/login", 200, "Continue with Google"],
   ["/register", 200, "Continue with Google"],
-  ["/pricing", 200, "Propvia"],
   ["/api/export", 401, null],
 ]) {
   const response = await fetch(new URL(path, origin), {

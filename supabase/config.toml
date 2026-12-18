@@ -42,9 +42,15 @@ additional_redirect_urls = [
   "http://127.0.0.1:3000/auth/callback",
 ]
 
+# Email delivery is used only for agent invitations. Public email sign-up stays
+# closed and users sign in with Google.
 [auth.email]
-enabled = false
+enabled = true
 enable_signup = false
+
+[auth.email.template.invite]
+subject = "You have been invited to join an agency on Propvia"
+content_path = "./supabase/templates/invite.html"
 
 [realtime]
 enabled = false

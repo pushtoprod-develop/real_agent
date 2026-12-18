@@ -20,62 +20,38 @@ export function supabaseConfig(
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   },
 ) {
-  const environment = env.APP_ENV ?? "local";
+  const environment = env.APP_ENV ?? "dev";
   const mode = env.NEXT_PUBLIC_WORKSPACE_MODE || "supabase";
-  const deployment = env.VERCEL_ENV;
   if (
-    !["local", "staging", "production"].includes(environment) ||
+    !["dev", "prod"].includes(environment) ||
     (env.NODE_ENV === "production" && !env.APP_ENV) ||
-    (env.VERCEL === "1" && !deployment) ||
-    (deployment &&
-      { development: "local", preview: "staging", production: "production" }[
-        deployment
-      ] !== environment) ||
-    (env.NODE_ENV === "development" && environment !== "local")
+    (env.NODE_ENV === "development" && environment !== "dev")
   ) {
-    throw new Error("APP_ENV does not match the deployment environment.");
+    throw new Error("APP_ENV must be dev or prod and match the build.");
   }
 
   const publicUrl = env.NEXT_PUBLIC_SUPABASE_URL;
   const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const secret = env.SUPABASE_SECRET_KEY;
-  if (
-    mode === "demo" &&
-    environment === "local" &&
-    !publicUrl &&
-    !key &&
-    !secret
-  )
+  if (mode === "demo" && environment === "dev" && !publicUrl && !key && !secret)
     return null;
   if (mode !== "supabase")
     throw new Error(
       "Workspace mode must be supabase outside an isolated local demo.",
     );
 
-  const local = environment === "local";
-  const stagingRef = env.SUPABASE_STAGING_PROJECT_REF;
-  const productionRef = env.SUPABASE_PRODUCTION_PROJECT_REF;
-  const ref = environment === "staging" ? stagingRef : productionRef;
+  const local = environment === "dev";
   const url = publicUrl || (local ? "http://127.0.0.1:54321" : "");
-  if (
-    local
-      ? url !== "http://127.0.0.1:54321"
-      : !stagingRef ||
-        !productionRef ||
-        !/^[a-z0-9]{20}$/.test(stagingRef) ||
-        !/^[a-z0-9]{20}$/.test(productionRef) ||
-        stagingRef === productionRef ||
-        url !== `https://${ref}.supabase.co`
-  ) {
+  const ref = /^https:\/\/([a-z0-9]{20})\.supabase\.co$/.exec(url)?.[1];
+  if (local ? url !== "http://127.0.0.1:54321" : !ref) {
     throw new Error("Supabase URL does not match the expected environment.");
   }
   if (
     !key ||
     !secret ||
-    (!/^sb_publishable_[\w-]+$/.test(key) &&
-      !hasJwtRole(key, "anon", local ? undefined : ref)) ||
+    (!/^sb_publishable_[\w-]+$/.test(key) && !hasJwtRole(key, "anon", ref)) ||
     (!/^sb_secret_[\w-]+$/.test(secret) &&
-      !hasJwtRole(secret, "service_role", local ? undefined : ref))
+      !hasJwtRole(secret, "service_role", ref))
   ) {
     throw new Error(
       "Supabase publishable and server credentials are required.",

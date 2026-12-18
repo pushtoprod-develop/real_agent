@@ -37,9 +37,11 @@ export function AuthForm({
             <p role="alert" className="mt-4 text-sm text-destructive">
               {existingAccount
                 ? "This Google account already has a Propvia workspace."
-                : error === "callback"
-                  ? "Google sign-in was interrupted. Please try again."
-                  : "Google sign-in is currently unavailable. Please try again."}
+                : error === "invite"
+                  ? "This invitation link has expired or was already used. Ask your agency admin to send a new one."
+                  : error === "callback"
+                    ? "Google sign-in was interrupted. Please try again."
+                    : "Google sign-in is currently unavailable. Please try again."}
             </p>
           )}
           {!existingAccount && (

@@ -199,7 +199,7 @@ export function CustomerLoadError({ error }: { error: unknown }) {
   const message = customerError(error);
   const restricted =
     error instanceof WorkspaceError ||
-    /subscription|agency membership|workspace access/i.test(message);
+    /agency membership|workspace access/i.test(message);
   return (
     <div className={`${panel} border-destructive/30 p-5`}>
       <h2 className="font-semibold">
@@ -229,7 +229,7 @@ export function CustomerLoadError({ error }: { error: unknown }) {
           </Button>
           {restricted && (
             <Button asChild variant="ghost">
-              <Link href="/account/billing">View access and billing</Link>
+              <Link href="/account">Check account access</Link>
             </Button>
           )}
         </div>

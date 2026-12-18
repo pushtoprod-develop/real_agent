@@ -11,18 +11,15 @@ Use Node 22.13+ (CI uses 24), npm, a local Docker engine, and Supabase CLI 2.117
 
 ## Seed scenarios
 
-Run `npm run db:seed:local` for database fixtures. These fictional identities support direct SQL checks. Browser sign-in uses Google test users. Each seeded agency has fictional inventory, a customer, a requirement and a persistent shortlist.
+Run `npm run db:seed:local` for database fixtures. These fictional identities support direct SQL checks. Browser sign-in uses Google test users. The seeded agency has fictional inventory, a customer, a requirement and a persistent shortlist.
 
-| Account                   | Scenario                                                          |
-| ------------------------- | ----------------------------------------------------------------- |
-| `trial@propvia.example`   | Active seven-day trial and pending manual activation              |
-| `paid@propvia.example`    | Active paid Professional subscription and verified manual payment |
-| `grace@propvia.example`   | Trial ended within its three-day grace window                     |
-| `expired@propvia.example` | Trial and grace elapsed while the stored status remains TRIALING  |
-| `export@propvia.example`  | Explicit EXPIRED status and owner export                          |
-| `admin@propvia.example`   | Platform billing administrator                                    |
+| Account                   | Scenario                                                       |
+| ------------------------- | -------------------------------------------------------------- |
+| `admin@propvia.example`   | Admin of Fictional Realty                                      |
+| `agent@propvia.example`   | Agent who joined Fictional Realty through an invitation        |
+| `newuser@propvia.example` | Signed-in user without an agency, for the agency creation flow |
 
-Use SQL checks for the seeded subscription scenarios. For browser coverage, use two Google test identities with separate agencies and configure the test subscription state in your local database. The seed is transactional and skips existing fixture accounts. To renew the relative dates, reset your disposable local database and rerun the seed.
+To try invitations in the browser, sign in as an agency admin, open **Settings → Team** and invite an address. Local invitation emails appear in the inbox at http://localhost:54324. The seed is transactional and skips existing fixture accounts.
 
 ## Commands
 
@@ -42,4 +39,4 @@ Use the npm commands even if this checkout has been linked to a hosted project. 
 
 For mobile LAN UI checks set `NEXT_ALLOWED_DEV_ORIGINS` to the phone-visible host address before running `npm run dev`. Keep the server-to-Supabase connection on loopback. Complete Google OAuth on the development host using the canonical loopback origin. Keep LAN access on a trusted development network.
 
-For an isolated browser demo set `APP_ENV=local` and `NEXT_PUBLIC_WORKSPACE_MODE=demo`, and clear the URL and both keys. Playwright builds an isolated app on port 3100 with synthetic loopback keys for public routes and anonymous access checks.
+For an isolated browser demo set `APP_ENV=dev` and `NEXT_PUBLIC_WORKSPACE_MODE=demo`, and clear the URL and both keys. Playwright builds an isolated app on port 3100 with synthetic loopback keys for public routes and anonymous access checks.

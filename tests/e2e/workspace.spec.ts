@@ -17,7 +17,7 @@ test("keeps the public entry point responsive and protects workspace routes", as
     "/customers",
     "/matching",
     "/settings",
-    "/admin/billing",
+    "/settings/team",
   ]) {
     await page.goto(route);
     await expect(page).toHaveURL(/\/login(?:\?|$)/);

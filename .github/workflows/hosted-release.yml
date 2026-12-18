@@ -2,10 +2,6 @@ name: Hosted release
 on:
   workflow_dispatch:
     inputs:
-      target:
-        type: choice
-        options: [staging, production]
-        required: true
       operation:
         type: choice
         options: [preview, apply, smoke]
@@ -14,35 +10,31 @@ on:
         description: Exact commit SHA approved for migration apply
         type: string
       backup_evidence:
-        description: Production apply requires the backup and restore-readiness record
+        description: Apply requires the backup and restore-readiness record
         type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: propvia-hosted-${{ inputs.target }}
+  group: propvia-production
   cancel-in-progress: false
 
 jobs:
   ci:
-    if: >-
-      (inputs.target == 'staging' && github.ref == 'refs/heads/develop') ||
-      (inputs.target == 'production' && github.ref == 'refs/heads/main')
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
   release:
     needs: ci
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: ${{ inputs.target }}
+    environment: production
     env:
-      TARGET: ${{ inputs.target }}
       OPERATION: ${{ inputs.operation }}
       APPROVED_RELEASE_SHA: ${{ inputs.reviewed_commit }}
       BACKUP_EVIDENCE: ${{ inputs.backup_evidence }}
       PRODUCTION_RELEASE_ENABLED: ${{ vars.PRODUCTION_RELEASE_ENABLED }}
-      SUPABASE_STAGING_PROJECT_REF: ${{ vars.SUPABASE_STAGING_PROJECT_REF }}
-      SUPABASE_PRODUCTION_PROJECT_REF: ${{ vars.SUPABASE_PRODUCTION_PROJECT_REF }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,18 +49,16 @@ jobs:
         env:
           HOSTED_DATABASE_URL: ${{ secrets.HOSTED_DATABASE_URL }}
         run: |
-          node scripts/hosted-migrations.mjs "$TARGET" history
-          node scripts/hosted-migrations.mjs "$TARGET" preview
+          node scripts/hosted-migrations.mjs history
+          node scripts/hosted-migrations.mjs preview
       - name: Apply reviewed migrations
         if: inputs.operation == 'apply'
         env:
           HOSTED_DATABASE_URL: ${{ secrets.HOSTED_DATABASE_URL }}
         run: |
-          if [[ "$TARGET" == production ]]; then
-            [[ "$PRODUCTION_RELEASE_ENABLED" == true && -n "$BACKUP_EVIDENCE" ]] || exit 1
-          fi
-          node scripts/hosted-migrations.mjs "$TARGET" apply
-          printf '%s\n' 'Migrations finished. Deploy this commit to its matching Vercel environment, then dispatch the smoke operation.'
+          [[ "$PRODUCTION_RELEASE_ENABLED" == true && -n "$BACKUP_EVIDENCE" ]] || exit 1
+          node scripts/hosted-migrations.mjs apply
+          printf '%s\n' 'Migrations finished. Deploy this commit to production, then dispatch the smoke operation.'
       - name: Smoke test the release after deployment
         if: inputs.operation == 'smoke'
         env:

@@ -3,7 +3,7 @@ import Link from "next/link";
 export function SettingsNav({
   active,
 }: {
-  active: "profile" | "account" | "billing";
+  active: "profile" | "team" | "account";
 }) {
   const items = [
     [
@@ -12,8 +12,8 @@ export function SettingsNav({
       "Agent profile",
       "Your professional identity",
     ],
+    ["team", "/settings/team", "Team", "Agents and invitations"],
     ["account", "/account", "Account", "Workspace and access"],
-    ["billing", "/account/billing", "Billing", "Trial and subscription"],
   ] as const;
   return (
     <nav aria-label="Settings" className="grid gap-3 sm:grid-cols-3">

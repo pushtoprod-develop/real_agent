@@ -6,12 +6,12 @@ Propvia is a mobile-first workspace for Indian real estate agencies. Follow the 
 - Reuse the shared fixture source for the demo. Keep production data access distinct. Develop inventory before customer management and matching.
 - Keep matching deterministic, explainable and agency-scoped. Store whole INR rupees and use Indian display formatting.
 - Keep owner contacts and internal notes out of customer-facing messages. Use fictional data in the demo. Keep credentials out of the repo. Verify sessions and memberships server-side alongside database and storage policies before onboarding tenants.
-- Leave billing, WhatsApp Business API, AI, native apps and PWA work to their scheduled phases.
+- Leave WhatsApp Business API, AI, native apps and PWA work to their scheduled phases.
 - Run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e` when applicable. Report execution results and any blockers.
 
 - Save customer identity and requirement changes together. Use the shared matching engine for customer counts and dashboard statistics, and use only the sharing allowlist when generating customer-facing messages.
 
-- Store billing amounts in INR paise. Keep demo storage outside billing enforcement. Implement payment activation and subscription mutations only behind verified server and database authorisation.
+- Every member of an agency has access to all features. Only agency admins invite or remove agents, and invitations are created through the `invite_agent` database function before Supabase Auth sends the email. Billing and subscriptions have been removed; reintroduce them only as a scheduled phase.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

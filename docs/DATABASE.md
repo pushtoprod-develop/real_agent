@@ -6,7 +6,8 @@ The following schema is planned for Supabase integration. Phase 1 reads TypeScri
 | --------------------------- | ------------------------------------------------------------------------------------------------------- |
 | agencies                    | UUID primary key and unique slug                                                                        |
 | profiles                    | Auth user as primary key                                                                                |
-| agency_members              | Agency and user foreign keys, unique pair, owner or agent role                                          |
+| agency_members              | Agency and user foreign keys, one agency per user, admin or agent role                                  |
+| agency_invitations          | Agency reference, normalised email, one pending invitation per address, accepted or revoked status      |
 | properties                  | Agency and creator references, positive integer INR, validated type and availability, archive timestamp |
 | property_images             | Composite agency and property reference, storage path and display order                                 |
 | customers                   | Agency and creator references, validated status, archive timestamp                                      |
@@ -16,7 +17,7 @@ The following schema is planned for Supabase integration. Phase 1 reads TypeScri
 
 Use UUIDs, UTC timestamps and composite references to preserve agency consistency. Index membership lookups, agency-scoped inventory eligibility filters, active customer lists and foreign keys. Derive match scores when requested.
 
-Enable RLS on tenant-owned tables and private storage. Verify membership on reads and writes and reserve agency administration for owners. Create agency and initial owner membership atomically. Test with two independent agencies and validate signed image access before handling real data.
+Enable RLS on tenant-owned tables and private storage. Verify membership on reads and writes and reserve team management for agency admins. Create agency and initial admin membership atomically. Test with two independent agencies and validate signed image access before handling real data.
 
 ## Phase 2 property model
 
@@ -29,7 +30,3 @@ Archive and restore update `archived_at` and `updated_at`. Availability remains 
 Customer identity has its own immutable UUID and agency reference. Requirements have independent UUIDs and composite agency/customer ownership. The prototype supports one active requirement in the UI and stores requirements as an independent collection. A future partial unique index on agency and customer for active requirements can enforce that invariant. Keep requirements when customers are archived and exclude archived customers from matching until restored.
 
 Locality preferences use case and whitespace normalisation and BHK preferences use unique integers. Store optional minimum and required maximum budgets as positive integer rupees. Use `minimum_land_area_sqft` for plots and `minimum_carpet_area_sqft` for buildings.
-
-## Billing
-
-Billing stores monetary amounts in integer INR paise. Agency membership, business-data persistence and RLS remain prerequisites to writing deployable billing migrations. The planned relationships and constraints are described in [billing architecture](BILLING_ARCHITECTURE.md).

@@ -36,50 +36,24 @@ export async function continueWithGoogle(form: FormData) {
 
 export async function createAgency(form: FormData) {
   const parsed = z
-    .string()
-    .trim()
-    .min(1)
-    .max(120)
-    .safeParse(form.get("agency"));
+    .object({
+      agency: z.string().trim().min(1).max(120),
+      adminName: z.string().trim().max(120),
+    })
+    .safeParse({
+      agency: form.get("agency"),
+      adminName: form.get("adminName") ?? "",
+    });
   if (!parsed.success) redirect("/account?error=agency");
   const client = await createSupabaseServerClient();
   const { data, error } = await client.auth.getClaims();
   if (error || !data?.claims?.sub) redirect("/login");
   const result = await client.rpc("create_agency", {
-    agency_name: parsed.data,
+    agency_name: parsed.data.agency,
+    admin_display_name: parsed.data.adminName,
   });
   if (result.error) redirect("/account?error=agency");
   redirect("/dashboard?onboarding=1");
-}
-
-export async function submitBillingRequest(form: FormData) {
-  const parsed = z
-    .object({
-      agency: z.uuid(),
-      kind: z.enum(["ACTIVATION", "RENEWAL", "PLAN_CHANGE", "CANCELLATION"]),
-      interval: z.enum(["MONTHLY", "ANNUAL"]),
-    })
-    .safeParse({
-      agency: form.get("agency"),
-      kind: form.get("kind"),
-      interval: form.get("interval"),
-    });
-  if (!parsed.success) redirect("/account/billing?error=request");
-  const client = await createSupabaseServerClient();
-  const { data, error } = await client.auth.getClaims();
-  if (error || !data?.claims?.sub) redirect("/login");
-  const response = await client.rpc("request_billing", {
-    target: parsed.data.agency,
-    kind: parsed.data.kind,
-    desired_plan: ["ACTIVATION", "PLAN_CHANGE"].includes(parsed.data.kind)
-      ? "PROFESSIONAL"
-      : null,
-    desired_interval: ["ACTIVATION", "PLAN_CHANGE"].includes(parsed.data.kind)
-      ? parsed.data.interval
-      : null,
-  });
-  if (response.error) redirect("/account/billing?error=request");
-  redirect("/account/billing?requested=1");
 }
 
 export async function signOut() {

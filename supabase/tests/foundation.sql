@@ -1,49 +1,68 @@
 \set ON_ERROR_STOP on
 begin;
-insert into auth.users(id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+insert into auth.users(id,email,email_confirmed_at) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','admin-a@example.test',now()),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','admin-b@example.test',now()),
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','agent@example.test',now()),
+  ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','other@example.test',now());
 set local role authenticated;
 select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',true);
-select public.create_agency('Agency A') as aid \gset a_
+select public.create_agency('Agency A','Admin A') as aid \gset a_
 select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',true);
 select public.create_agency('Agency B') as aid \gset b_
 do $$ begin
  if (select count(*) from public.agencies) <> 1 then raise exception 'cross-tenant read'; end if;
- if (select trial_ends_at - trial_started_at from public.subscriptions) <> interval '7 days' then raise exception 'trial duration'; end if;
+ begin perform public.create_agency('Duplicate agency'); raise exception 'second agency allowed'; exception when unique_violation then null; end;
 end $$;
-select public.request_billing(:'b_aid','ACTIVATION','PROFESSIONAL','MONTHLY') as first_request \gset
-select public.request_billing(:'b_aid','ACTIVATION','PROFESSIONAL','MONTHLY') as second_request \gset
-select (:'first_request' = :'second_request') as same_request \gset
-\if :same_request
+
+-- Admin A invites an agent. Only admins can invite, and only one agency per address.
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',true);
+select public.invite_agent(' Agent@Example.test ') as first_invite \gset
+select public.invite_agent('agent@example.test') as second_invite \gset
+select (:'first_invite' = :'second_invite') as same_invite \gset
+\if :same_invite
 \else
-  \echo 'Retry produced duplicate request'
+  \echo 'Repeated invitation produced a duplicate'
   \quit 1
 \endif
-select set_config('test.agency_a', :'a_aid', true);
 do $$ begin
- begin
-   perform public.request_billing(current_setting('test.agency_a')::uuid,'ACTIVATION','PROFESSIONAL','MONTHLY');
-   raise exception 'cross-tenant request allowed';
- exception when insufficient_privilege then null;
- end;
- begin
-   insert into public.properties(id,agency_id,data) values(gen_random_uuid(),current_setting('test.agency_a')::uuid,'{}');
-   raise exception 'unvalidated property write allowed';
- exception when insufficient_privilege then null;
- end;
- begin
-   perform public.request_billing((select agency_id from public.agency_members limit 1),'ACTIVATION',null,null);
-   raise exception 'empty plan accepted';
- exception when sqlstate '22023' then null;
- end;
+ begin perform public.invite_agent('not-an-email'); raise exception 'invalid email accepted'; exception when sqlstate '22023' then null; end;
+ begin perform public.invite_agent('admin-b@example.test'); raise exception 'existing member invited'; exception when unique_violation then null; end;
 end $$;
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',true);
 do $$ begin
- begin perform public.create_agency('Duplicate agency'); raise exception 'duplicate trial allowed'; exception when unique_violation then null; end;
- begin perform public.request_billing((select agency_id from public.agency_members limit 1),'ACTIVATION','FOUNDING','MONTHLY'); raise exception 'founding allowed'; exception when sqlstate '22023' then null; end;
+ begin perform public.invite_agent('agent@example.test'); raise exception 'pending invitation of another agency hijacked'; exception when unique_violation then null; end;
+ if exists(select 1 from public.agency_invitations) then raise exception 'cross-tenant invitation read'; end if;
 end $$;
-reset role;
-update public.subscriptions set trial_ends_at=now()-interval '1 second', trial_started_at=now()-interval '8 days' where agency_id=:'b_aid';
-set local role authenticated;
+
+-- The invited user joins as an agent. Others without an invitation do not join.
+select set_config('request.jwt.claim.sub','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true);
 do $$ begin
- if private.can_mutate((select agency_id from public.agency_members limit 1)) then raise exception 'expired write allowed'; end if;
+ if public.accept_agency_invitation() is not null then raise exception 'joined without invitation'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','cccccccc-cccc-4ccc-8ccc-cccccccccccc',true);
+select public.accept_agency_invitation() as joined \gset
+select (:'joined' = :'a_aid') as joined_a \gset
+\if :joined_a
+\else
+  \echo 'Invitation joined the wrong agency'
+  \quit 1
+\endif
+do $$ begin
+ if (select role from public.agency_members where user_id = auth.uid()) <> 'AGENT' then raise exception 'wrong role'; end if;
+ if public.accept_agency_invitation() is not null then raise exception 'invitation reused'; end if;
+ if (select jsonb_array_length(public.list_agency_team()->'members')) <> 2 then raise exception 'roster'; end if;
+ if (select jsonb_array_length(public.list_agency_team()->'invitations')) <> 0 then raise exception 'agent saw invitations'; end if;
+ begin perform public.invite_agent('x@example.test'); raise exception 'agent invited'; exception when insufficient_privilege then null; end;
+ begin perform public.remove_agent('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'); raise exception 'agent removed admin'; exception when insufficient_privilege then null; end;
+ begin insert into public.agency_members(agency_id,user_id,role) values((select agency_id from public.agency_members limit 1),auth.uid(),'ADMIN'); raise exception 'membership escalation allowed'; exception when insufficient_privilege then null; end;
+end $$;
+
+-- Admin removes the agent.
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',true);
+select public.remove_agent('cccccccc-cccc-4ccc-8ccc-cccccccccccc');
+do $$ begin
+ if exists(select 1 from public.agency_members where user_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') then raise exception 'agent not removed'; end if;
+ begin perform public.remove_agent('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'); raise exception 'admin removed'; exception when sqlstate 'P0002' then null; end;
 end $$;
 rollback;

@@ -21,6 +21,11 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
     .maybeSingle();
   if (membership.error)
     return <p role="alert">Unable to load your workspace. Please try again.</p>;
+  // A user whose email was invited joins that agency instead of creating one.
+  if (!membership.data) {
+    const joined = await client.rpc("accept_agency_invitation");
+    if (joined.data) redirect("/dashboard");
+  }
   const { error: formError } = await searchParams;
   return (
     <section className="max-w-2xl space-y-6">
@@ -39,7 +44,7 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
             <Button asChild>
               <Link href="/dashboard">Open workspace</Link>
             </Button>
-            {membership.data.role === "OWNER" && (
+            {membership.data.role === "ADMIN" && (
               <p>
                 <Link className="text-primary underline" href="/api/export">
                   Download agency data (JSON)
@@ -47,14 +52,16 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
               </p>
             )}
             <Button asChild variant="outline">
-              <Link href="/account/billing">View billing</Link>
+              <Link href="/settings/team">Manage team</Link>
             </Button>
           </div>
         </div>
       ) : (
         <div className="space-y-4 rounded-xl border border-border bg-card p-5">
           <p className="text-muted-foreground">
-            Creating an agency starts your seven-day trial immediately.
+            You are not part of an agency yet. Create one to become its admin,
+            then invite your agents by email. If you were invited, sign in with
+            the invited email address instead.
           </p>
           {formError && (
             <p role="alert" className="mt-2 text-sm text-destructive">
@@ -71,6 +78,10 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
                 required
                 maxLength={120}
               />
+            </label>
+            <label className="flex flex-col gap-2 text-sm font-medium">
+              Your name
+              <input className={control} name="adminName" maxLength={120} />
             </label>
             <Button type="submit">Create agency</Button>
           </form>

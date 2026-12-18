@@ -1,20 +1,14 @@
 import { spawnSync } from "node:child_process";
 
-const [target, operation, ...extra] = process.argv.slice(2);
-const staging = process.env.SUPABASE_STAGING_PROJECT_REF;
-const production = process.env.SUPABASE_PRODUCTION_PROJECT_REF;
-const validRef = (value) => /^[a-z0-9]{20}$/.test(value ?? "");
-const ref = target === "staging" ? staging : production;
+const [operation, ...extra] = process.argv.slice(2);
+const ref = process.env.SUPABASE_PROJECT_REF;
 const rawUrl = process.env.HOSTED_DATABASE_URL ?? "";
 const url = URL.parse(rawUrl);
 
 if (
   extra.length ||
-  !["staging", "production"].includes(target) ||
   !["history", "preview", "apply", "drift"].includes(operation) ||
-  !validRef(staging) ||
-  !validRef(production) ||
-  staging === production ||
+  !/^[a-z0-9]{20}$/.test(ref ?? "") ||
   !url ||
   !["postgres:", "postgresql:"].includes(url.protocol) ||
   url.hostname !== `db.${ref}.supabase.co` ||
@@ -26,7 +20,7 @@ if (
   url.hash
 ) {
   console.error(
-    "Expected a direct TLS-verified database URL for the pinned hosted project.",
+    "Expected a direct TLS-verified database URL for the production project.",
   );
   process.exit(1);
 }
@@ -34,8 +28,7 @@ if (
 if (
   operation === "apply" &&
   (process.env.GITHUB_ACTIONS !== "true" ||
-    process.env.GITHUB_REF !==
-      (target === "staging" ? "refs/heads/develop" : "refs/heads/main") ||
+    process.env.GITHUB_REF !== "refs/heads/main" ||
     process.env.APPROVED_RELEASE_SHA !== process.env.GITHUB_SHA ||
     !/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA ?? ""))
 ) {

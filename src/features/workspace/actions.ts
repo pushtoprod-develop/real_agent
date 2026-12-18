@@ -228,8 +228,7 @@ export async function workspaceAction(raw: Operation): Promise<Result> {
     if (error.code === "42501")
       return {
         ok: false,
-        message:
-          "Your subscription or agency membership does not allow this change.",
+        message: "Your agency membership does not allow this change.",
       };
     if (error.code === "P0002")
       return { ok: false, message: "This record no longer exists." };

@@ -23,7 +23,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("@/lib/supabase/config", () => ({
-  supabaseConfig: () => ({ origin: "https://staging.example.test" }),
+  supabaseConfig: () => ({ origin: "https://app.example.test" }),
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => ({
@@ -61,7 +61,7 @@ test.each(["login", "register"])(
     }
     expect(signInWithOAuth).toHaveBeenCalledWith({
       provider: "google",
-      options: { redirectTo: "https://staging.example.test/auth/callback" },
+      options: { redirectTo: "https://app.example.test/auth/callback" },
     });
   },
 );
@@ -94,7 +94,7 @@ test.each([
     });
     maybeSingle.mockResolvedValue({ data: membership, error: null });
     const request = new NextRequest(
-      "https://staging.example.test/auth/callback?code=oauth-code",
+      "https://app.example.test/auth/callback?code=oauth-code",
       {
         headers: registering ? { cookie: `${oauthRegistrationCookie}=1` } : {},
       },
@@ -103,7 +103,7 @@ test.each([
     const response = await GET(request);
 
     expect(response.headers.get("location")).toBe(
-      `https://staging.example.test${path}`,
+      `https://app.example.test${path}`,
     );
     expect(response.headers.get("set-cookie")).toContain(
       `${oauthRegistrationCookie}=`,

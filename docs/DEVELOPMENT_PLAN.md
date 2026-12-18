@@ -65,14 +65,6 @@ The next phase is Supabase integration. Preserve the repository contracts, imple
 
 New workspaces start empty. Existing bundled sample records are removed by their original IDs when each browser repository loads. User-created records are retained, and automated fixtures live under `tests/fixtures`.
 
-## Product walkthrough
-
-The standalone workflow under `demo/` records the existing application with isolated fictional data and produces a narrated cut, silent cut, narration track, thumbnail and English captions. See [regeneration instructions](../demo/README.md).
-
-## Instagram Reel #01
-
-The 30-second vertical promo, English cover, subtitles, narration and post copy are under `marketing/instagram/reel-01/`. A clean Chromium recording verified both exact matches, exclusion of the over-budget property, shortlisting and the WhatsApp draft. FFprobe confirmed the 1080 × 1920, 30 fps MP4 with H.264 and AAC. See [regeneration instructions](../marketing/instagram/reel-01/README.md).
-
 ## Subscription groundwork
 
 - [x] Inspect Auth, agency membership, database persistence and RLS prerequisites.
@@ -109,9 +101,7 @@ The adapters were tested against an isolated PostgreSQL instance with an emulate
 - [x] Run the available Playwright desktop/mobile checks; keep staging-dependent workflows explicitly skipped.
 - [ ] Complete real-JWT isolation, email delivery, paid lifecycle, rate-limit, backup/restore, scale and physical-device evidence.
 
-The RC1 decision is **CONDITIONAL for restricted demonstrations** and **NO-GO for
-paid production onboarding** until the external evidence gates are recorded. See
-[RELEASE_CANDIDATE_RC1.md](RELEASE_CANDIDATE_RC1.md).
+The RC1 verification log and launch-readiness documents were removed with the billing system.
 
 ### Demo-readiness update (2026-12-10)
 
@@ -124,7 +114,7 @@ paid production onboarding** until the external evidence gates are recorded. See
 
 - [x] Explicitly revoke direct tenant-table writes and remove permissive property write policies; privileged writes remain server-only.
 - [x] Add email callback, password recovery and an owner-only JSON data export, with local authorization checks.
-- [x] Document staging setup, Auth configuration, recovery and security verification in [SUPABASE_STAGING.md](SUPABASE_STAGING.md).
+- [x] Document staging setup, Auth configuration, recovery and security verification.
 - [ ] Configure a dedicated Supabase staging project, generate types and verify real Auth/JWT sessions, direct API tenant isolation, callback delivery, expired/paid transitions and persistence across devices.
 - [x] Enforce database-side grace/read/export-only boundaries for workspace reads, shortlist writes and image Storage writes; owner export uses a server-only path.
 - [ ] Add distributed rate limiting, test backups/restoration, enable leaked-password protection and complete an independent security review.
@@ -167,3 +157,22 @@ Local PostgreSQL uses emulated identities and cannot prove real Supabase behavio
 - [ ] Configure Google OAuth clients for local, staging and production. Verify new and returning accounts and existing agency membership on staging before disabling hosted email sign-in.
 
 - [x] Show an existing-workspace message when a returning Google user enters through registration. Keep the authenticated session available and show the Sign in link.
+
+## Team invitations and billing removal
+
+- [x] Remove billing, pricing, subscriptions, trial and grace-period gating, platform administration and the related code, tests and documents. Every agency member has access to all features.
+- [x] Rename the `OWNER` role to `ADMIN`. Agency creation now creates the admin membership and profile only.
+- [x] Add `agency_invitations` and the `invite_agent`, `accept_agency_invitation`, `revoke_agent_invitation`, `remove_agent` and `list_agency_team` functions in migration `20261218090000_team_invitations_remove_billing`.
+- [x] Add Settings → Team for admins to invite, cancel and remove agents, the `/auth/confirm` invitation route, and the Supabase invite email template.
+- [x] Pass format, lint, TypeScript, build, 54 Vitest tests and the public Playwright checks. The migrations, SQL tests and seed ran against a scratch PostgreSQL 15 instance with emulated Supabase Auth and Storage schemas.
+- [ ] Docker was unavailable, so `npm run db:test`, `npm run db:types` (types were edited by hand) and the browser-driven invitation flow are unverified against the Supabase stack. Run them locally before merging.
+- [ ] Configure hosted staging and production Auth: the invite email template using `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`, Site URL, redirect URLs and SMTP. Then verify an invitation end to end.
+
+The billing sections above are superseded by this change and kept as history.
+
+## Two environments
+
+- [x] Reduce environments to `dev` (local Supabase) and `prod` (one hosted project). Remove `staging`, `VERCEL_ENV` mapping and the paired project-ref checks. `APP_ENV` is `dev` or `prod`, and production requires a `*.supabase.co` URL and an HTTPS `APP_URL`.
+- [x] Make the hosted release workflow and `scripts/hosted-migrations.mjs` production-only, driven by `SUPABASE_PROJECT_REF`.
+- [x] Point the Supabase MCP server at the local stack, and rewrite the environment and deployment documents.
+- [ ] Rename existing GitHub and host variables: set `APP_ENV` to `dev` or `prod`, replace the two project-ref variables with `SUPABASE_PROJECT_REF`, and delete the `staging` GitHub environment and `develop` branch rules.

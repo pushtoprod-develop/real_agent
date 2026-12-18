@@ -5,7 +5,7 @@ import { control } from "@/features/properties/components/property-ui";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { updateAgentProfile } from "@/app/(account)/actions";
-import Link from "next/link";
+import { SettingsNav } from "@/components/layout/settings-nav";
 import { Feedback } from "@/components/ui/feedback";
 
 export default async function ProfilePage({
@@ -29,35 +29,7 @@ export default async function ProfilePage({
         title="Agent profile"
         description="Manage the professional details used in your workspace and WhatsApp drafts."
       />
-      <nav aria-label="Settings" className="grid gap-3 sm:grid-cols-3">
-        <Link
-          href="/settings/profile"
-          className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm font-semibold text-primary"
-        >
-          Agent profile
-          <span className="mt-1 block text-xs font-normal text-muted-foreground">
-            Your professional identity
-          </span>
-        </Link>
-        <Link
-          href="/account"
-          className="rounded-xl border border-border bg-card p-4 text-sm font-semibold hover:border-primary/40"
-        >
-          Account
-          <span className="mt-1 block text-xs font-normal text-muted-foreground">
-            Workspace and access
-          </span>
-        </Link>
-        <Link
-          href="/account/billing"
-          className="rounded-xl border border-border bg-card p-4 text-sm font-semibold hover:border-primary/40"
-        >
-          Billing
-          <span className="mt-1 block text-xs font-normal text-muted-foreground">
-            Trial and subscription
-          </span>
-        </Link>
-      </nav>
+      <SettingsNav active="profile" />
       {saved && <Feedback tone="success">Profile saved.</Feedback>}
       {error && (
         <Feedback tone="error">
