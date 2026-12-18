@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { brand } from "@/lib/brand";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { continueWithGoogle } from "./actions";
 
@@ -36,7 +37,7 @@ export function AuthForm({
           {error && (
             <p role="alert" className="mt-4 text-sm text-destructive">
               {existingAccount
-                ? "This Google account already has a Propvia workspace."
+                ? `This Google account already has a ${brand.name} workspace.`
                 : error === "invite"
                   ? "This invitation link has expired or was already used. Ask your agency admin to send a new one."
                   : error === "callback"
@@ -59,7 +60,7 @@ export function AuthForm({
         </p>
       )}
       <p className="mt-4 text-sm text-muted-foreground">
-        {register ? "Already registered? " : "New to Propvia? "}
+        {register ? "Already registered? " : `New to ${brand.name}? `}
         <Link
           className="text-primary underline"
           href={register ? "/login" : "/register"}

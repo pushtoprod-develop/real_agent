@@ -39,7 +39,7 @@ test("registration shows an existing workspace message", async ({ page }) => {
   await page.goto("/register?error=account_exists");
   await expect(
     page.getByRole("alert").filter({
-      hasText: "This Google account already has a Propvia workspace.",
+      hasText: "This Google account already has a Realty Workspace workspace.",
     }),
   ).toBeVisible();
   await expect(

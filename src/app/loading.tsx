@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 
 export default function Loading() {
@@ -6,7 +7,7 @@ export default function Loading() {
       role="status"
       className="grid min-h-dvh place-items-center bg-background px-5"
     >
-      <LoadingIndicator label="Loading Propvia…" />
+      <LoadingIndicator label={`Loading ${brand.name}…`} />
     </div>
   );
 }

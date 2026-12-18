@@ -1,3 +1,4 @@
+import { filePrefix } from "@/lib/brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createClient } from "@supabase/supabase-js";
@@ -88,7 +89,7 @@ export async function GET() {
       {
         headers: {
           ...headers,
-          "Content-Disposition": 'attachment; filename="propvia-export.json"',
+          "Content-Disposition": `attachment; filename="${filePrefix()}-export.json"`,
         },
       },
     );

@@ -65,4 +65,16 @@ do $$ begin
  if exists(select 1 from public.agency_members where user_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') then raise exception 'agent not removed'; end if;
  begin perform public.remove_agent('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'); raise exception 'admin removed'; exception when sqlstate 'P0002' then null; end;
 end $$;
+-- Closing agency sign-up blocks create_agency; clients cannot change the setting.
+do $$ begin
+ begin update public.app_settings set agency_signup_open = true; raise exception 'client changed settings'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+update public.app_settings set agency_signup_open = false;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true);
+do $$ begin
+ begin perform public.create_agency('Closed agency'); raise exception 'sign-up not blocked'; exception when insufficient_privilege then null; end;
+end $$;
+
 rollback;

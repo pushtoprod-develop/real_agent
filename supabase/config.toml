@@ -49,7 +49,7 @@ enabled = true
 enable_signup = false
 
 [auth.email.template.invite]
-subject = "You have been invited to join an agency on Propvia"
+subject = "You have been invited to join an agency on Realty Workspace"
 content_path = "./supabase/templates/invite.html"
 
 [realtime]

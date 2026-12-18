@@ -1,6 +1,6 @@
-# Propvia repository instructions
+# Realty Workspace repository instructions
 
-Propvia is a mobile-first workspace for Indian real estate agencies. Follow the scope in `docs/DEVELOPMENT_PLAN.md` and update it with completed work, pending items and verification blockers.
+Realty Workspace is a mobile-first workspace for Indian real estate agencies. Follow the scope in `docs/DEVELOPMENT_PLAN.md` and update it with completed work, pending items and verification blockers.
 
 - Use the App Router modular monolith, strict TypeScript, Tailwind semantic tokens and shadcn primitives. Keep Server Components as the default. Keep domain logic independent of React and validate future untrusted inputs with Zod.
 - Reuse the shared fixture source for the demo. Keep production data access distinct. Develop inventory before customer management and matching.

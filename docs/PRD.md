@@ -1,6 +1,6 @@
 # Product requirements
 
-Propvia serves Indian independent real estate agents, brokers and small agencies. Its MVP helps agents maintain inventory, capture requirements, match properties and prepare WhatsApp messages in under 30 seconds once records are entered.
+Realty Workspace serves Indian independent real estate agents, brokers and small agencies. Its MVP helps agents maintain inventory, capture requirements, match properties and prepare WhatsApp messages in under 30 seconds once records are entered.
 
 ## MVP workflow
 

@@ -184,3 +184,11 @@ The billing sections above are superseded by this change and kept as history.
 - [x] Add `server_import_records`, which re-checks the admin role and saves all rows in one transaction. Each import creates new records, so importing the same file again duplicates them by design.
 - [x] Cover parsing, the server action and the database function (`npm run db:test`) with tests. The sample was imported twice into a local agency, producing two distinct sets of records, and then removed.
 - [ ] The upload form has not been exercised in a browser. The signed-in path (session, file upload, result panel) is covered by the unit tests and a direct database run only.
+
+## White-label phase 1: brand config (2026-12-19)
+
+Done: `src/lib/brand.ts` (Zod-validated env settings, Realty Workspace defaults, 4.5:1 contrast check); every visible "Realty Workspace" string and the export/import-template file names read from it; metadata, icons and colour overrides in `layout.tsx`; `Brand` renders `<assetDir>/icon.png` when set; `ALLOW_AGENCY_SIGNUP` gates `/account` and `createAgency`; migration `20261219090000_app_settings_agency_signup.sql` adds `app_settings.agency_signup_open`, checked by `create_agency`; unit tests in `tests/unit/brand.test.tsx` and a SQL test in `supabase/tests/foundation.sql`. The `propvia:` storage keys, events and cookie are unchanged on purpose.
+
+Verified: format, lint, typecheck, unit tests, build, `db:test` and regenerated `database.types.ts`.
+
+Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, update DEPLOYMENT.md and ENVIRONMENT_SETUP.md. Phase 2 (onboarding script, release matrix) and later phases are not started.

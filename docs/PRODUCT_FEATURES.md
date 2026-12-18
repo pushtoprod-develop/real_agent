@@ -1,6 +1,6 @@
-# Propvia: product features
+# Realty Workspace: product features
 
-**Manage. Match. Close.** Propvia is a mobile-first workspace for independent real estate agents and small agencies in India. It keeps listings and buyer or tenant requirements in one place, matches them automatically, and turns the best matches into a WhatsApp message.
+**Manage. Match. Close.** Realty Workspace is a mobile-first workspace for independent real estate agents and small agencies in India. It keeps listings and buyer or tenant requirements in one place, matches them automatically, and turns the best matches into a WhatsApp message.
 
 This page is for marketing and pricing. Every item below exists in the product today. The "What is not included yet" section lists what must not be promised.
 

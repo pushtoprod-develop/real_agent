@@ -1,6 +1,6 @@
-# Propvia
+# Realty Workspace
 
-**Manage. Match. Close.** Propvia is a workspace for independent real estate agents and small agencies. Authenticated workspaces start with an empty inventory and customer list; fictional fixtures are available for local testing and demos.
+**Manage. Match. Close.** Realty Workspace is a workspace for independent real estate agents and small agencies. Authenticated workspaces start with an empty inventory and customer list; fictional fixtures are available for local testing and demos.
 
 ## Local development
 
@@ -22,7 +22,7 @@ The browser suite builds and starts an isolated test app on port 3100 and checks
 
 ## Deployment
 
-Propvia has two environments: `local` (local Supabase) and `prod` (one hosted project). See [Environment setup](docs/ENVIRONMENT_SETUP.md), [Database migrations](docs/DATABASE_MIGRATIONS.md), and the [Deployment checklist](docs/DEPLOYMENT.md).
+Realty Workspace has two environments: `local` (local Supabase) and `prod` (one hosted project). See [Environment setup](docs/ENVIRONMENT_SETUP.md), [Database migrations](docs/DATABASE_MIGRATIONS.md), and the [Deployment checklist](docs/DEPLOYMENT.md).
 
 ## Try the property inventory
 

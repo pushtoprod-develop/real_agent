@@ -1,6 +1,6 @@
 # Architecture
 
-Propvia is a modular monolith. App Router route groups provide the landing and workspace layouts. Routes render Server Components by default. The workspace shell is a Client Component because it needs pathname, sidebar state and interactive Radix controls. Server-rendered page children are passed to the shell.
+Realty Workspace is a modular monolith. App Router route groups provide the landing and workspace layouts. Routes render Server Components by default. The workspace shell is a Client Component because it needs pathname, sidebar state and interactive Radix controls. Server-rendered page children are passed to the shell.
 
 `src/components/layout` holds reusable navigation and page structure. `src/components/ui` holds shadcn primitives. `src/features/dashboard` owns the overview aggregation and demo presentation. `tests/fixtures` supplies fictional records for automated tests. Future property and customer features will own their schemas and data access. The matching engine will remain pure TypeScript.
 

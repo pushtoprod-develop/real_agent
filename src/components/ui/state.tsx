@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertCircle, WifiOff } from "lucide-react";
+import { brand } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
 import { panel } from "@/features/properties/components/property-ui";
 
@@ -91,7 +92,7 @@ export function NetworkStatus({ live }: { live: boolean }) {
         <p className="font-semibold">You’re offline</p>
         <p className="mt-1 text-muted-foreground">
           {live
-            ? "Reconnect to refresh your workspace or save changes to Propvia."
+            ? `Reconnect to refresh your workspace or save changes to ${brand.name}.`
             : "You can keep browsing saved demo data. Reconnect before refreshing."}
         </p>
       </div>

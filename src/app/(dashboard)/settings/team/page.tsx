@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { z } from "zod";
+import { brand } from "@/lib/brand";
 import { PageHeader } from "@/components/layout/page-header";
 import { SettingsNav } from "@/components/layout/settings-nav";
 import { Button } from "@/components/ui/button";
@@ -64,7 +65,7 @@ export default async function TeamPage({
   const failure = typeof params.error === "string" ? params.error : undefined;
   const notice = params.invited
     ? params.invited === "existing"
-      ? "This person already has a Propvia account. They will join your agency the next time they sign in with this email."
+      ? `This person already has a ${brand.name} account. They will join your agency the next time they sign in with this email.`
       : notices.invited
     : params.revoked
       ? notices.revoked
