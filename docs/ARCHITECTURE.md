@@ -18,6 +18,6 @@ The asynchronous `CustomerRepository` exposes list, detail, create, update, arch
 
 Both repositories publish changes to subscribed views, including updates in another tab. The matching page, customer directory, details and dashboard all derive counts from the same pure engine. The views recompute when the loaded properties or customers change. See [matching rules](MATCHING_ENGINE.md) for eligibility, scoring, ordering and the PostgreSQL filtering plan.
 
-## Subscription groundwork
+## Agencies and team
 
-The public pricing route reads a central catalogue. Billing calculations and lifecycle policy are pure domain functions. The demo repositories remain browser-local and independent of billing. See [billing architecture](BILLING_ARCHITECTURE.md) for the planned server and database boundary.
+A user without a membership creates an agency and becomes its `ADMIN`. Admins invite agents by email: the `invite_agent` database function records a pending invitation, then a server action asks Supabase Auth to send the invitation email. The email links to `/auth/confirm`, which verifies the token on the server. `/account` then calls `accept_agency_invitation`, which joins the user to the inviting agency as an `AGENT` when their verified email matches. Members have identical access to every feature; admins additionally manage the team and export agency data. Database policies check membership only.

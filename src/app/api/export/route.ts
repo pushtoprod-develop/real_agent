@@ -27,19 +27,9 @@ export async function GET() {
     .select("agency_id,role")
     .eq("user_id", identity.claims.sub)
     .maybeSingle();
-  if (memberError || !membership || membership.role !== "OWNER")
+  if (memberError || !membership || membership.role !== "ADMIN")
     return Response.json(
-      { error: "Owner access required." },
-      { status: 403, headers },
-    );
-  const { data: subscription, error: subscriptionError } = await client
-    .from("subscriptions")
-    .select("status")
-    .eq("agency_id", membership.agency_id)
-    .maybeSingle();
-  if (subscriptionError || !subscription || subscription.status === "SUSPENDED")
-    return Response.json(
-      { error: "Export is unavailable. Contact support." },
+      { error: "Admin access required." },
       { status: 403, headers },
     );
   const secret = process.env.SUPABASE_SECRET_KEY;

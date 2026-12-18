@@ -11,17 +11,7 @@ playwright-report/
 test-results/
 .DS_Store
 
-# Generated demo media
-/demo/audio/
-/demo/recordings/
-/demo/output/
-/demo/assets/
-
-# Generated Instagram Reel media
-/marketing/instagram/reel-01/assets/
-/marketing/instagram/reel-01/recordings/
-/marketing/instagram/reel-01/audio/
-/marketing/instagram/reel-01/output/
-
 # Supabase CLI local project state
+/.supabase-local/
 /supabase/.temp/
+/supabase/.branches/

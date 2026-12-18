@@ -18,9 +18,6 @@ export default async function HomePage() {
       <header className="flex min-h-20 items-center justify-between gap-4 border-b border-border">
         <Brand href={signedIn ? "/dashboard" : "/"} />
         <nav aria-label="Main" className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="ghost">
-            <Link href="/pricing">Pricing</Link>
-          </Button>
           <Button asChild variant="outline">
             <Link href={signedIn ? "/dashboard" : "/login"}>
               {signedIn ? "Open dashboard" : "Sign in"}

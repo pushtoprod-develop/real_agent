@@ -27,14 +27,7 @@ import {
 } from "@/features/properties/components/property-ui";
 
 export function Dashboard() {
-  const {
-    live,
-    agencyName,
-    trialEndsAt,
-    gracePeriodEndsAt,
-    subscriptionStatus,
-    subscriptionCheckedAt,
-  } = useWorkspace();
+  const { live, agencyName } = useWorkspace();
   const searchParams = useSearchParams();
   const onboarding = live && searchParams.get("onboarding") === "1";
   const inventory = useInventory();
@@ -69,14 +62,6 @@ export function Dashboard() {
           </Button>
         }
       />
-      {live && (
-        <SubscriptionNotice
-          status={subscriptionStatus}
-          trialEndsAt={trialEndsAt}
-          gracePeriodEndsAt={gracePeriodEndsAt}
-          now={subscriptionCheckedAt}
-        />
-      )}
       <section
         aria-labelledby="workspace-heading"
         className="mb-6 rounded-2xl bg-secondary p-6 text-secondary-foreground sm:p-8"
@@ -275,60 +260,4 @@ export function Dashboard() {
       </div>
     </>
   );
-}
-
-function SubscriptionNotice({
-  status,
-  trialEndsAt,
-  gracePeriodEndsAt,
-  now,
-}: {
-  status?: string;
-  trialEndsAt?: string;
-  gracePeriodEndsAt?: string;
-  now: number;
-}) {
-  const formatDate = (value: string) =>
-    new Intl.DateTimeFormat("en-IN", {
-      dateStyle: "medium",
-      timeZone: "Asia/Kolkata",
-    }).format(new Date(value));
-  const trialActive = Boolean(
-    status === "TRIALING" && trialEndsAt && Date.parse(trialEndsAt) > now,
-  );
-  const graceActive = Boolean(
-    gracePeriodEndsAt && Date.parse(gracePeriodEndsAt) > now,
-  );
-
-  if (trialActive) {
-    return (
-      <p className="mb-5 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
-        <strong>Free trial ends {formatDate(trialEndsAt!)}</strong>. Keep your
-        workspace organised while you explore Propvia.{" "}
-        <Link href="/account/billing" className="font-semibold underline">
-          View billing
-        </Link>
-      </p>
-    );
-  }
-  if (status === "ACTIVE") {
-    return (
-      <p className="mb-5 rounded-lg border border-success/20 bg-success/10 px-4 py-3 text-sm">
-        <strong>Your Propvia subscription is active.</strong> Your workspace is
-        ready for everyday property and customer work.
-      </p>
-    );
-  }
-  if (graceActive) {
-    return (
-      <p className="mb-5 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
-        <strong>Grace period ends {formatDate(gracePeriodEndsAt!)}</strong>.
-        Review billing to keep full workspace access.{" "}
-        <Link href="/account/billing" className="font-semibold underline">
-          Review billing
-        </Link>
-      </p>
-    );
-  }
-  return null;
 }

@@ -7,6 +7,7 @@ export default defineConfig([
   ...typescript,
   globalIgnores([
     ".next/**",
+    ".github/modernize/.runtime/**",
     "playwright-report/**",
     "test-results/**",
     "next-env.d.ts",

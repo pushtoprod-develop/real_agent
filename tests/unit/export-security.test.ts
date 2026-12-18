@@ -2,7 +2,6 @@ import { beforeEach, expect, test, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   claims: vi.fn(),
   membership: vi.fn(),
-  subscription: vi.fn(),
   rows: vi.fn(),
 }));
 vi.mock("@/lib/supabase/config", () => ({
@@ -14,8 +13,7 @@ vi.mock("@/lib/supabase/server", () => ({
     from: (table: string) => ({
       select: () => ({
         eq: (column: string, value: string) => ({
-          maybeSingle:
-            table === "agency_members" ? mocks.membership : mocks.subscription,
+          maybeSingle: mocks.membership,
           order: () => ({ range: () => mocks.rows(table, column, value) }),
         }),
       }),
@@ -42,11 +40,7 @@ beforeEach(() => {
     error: null,
   });
   mocks.membership.mockResolvedValue({
-    data: { agency_id: "agency-a", role: "OWNER" },
-    error: null,
-  });
-  mocks.subscription.mockResolvedValue({
-    data: { status: "EXPIRED" },
+    data: { agency_id: "agency-a", role: "ADMIN" },
     error: null,
   });
   mocks.rows.mockResolvedValue({ data: [], error: null });
@@ -64,7 +58,7 @@ test("agents cannot export", async () => {
   expect((await GET()).status).toBe(403);
   expect(mocks.rows).not.toHaveBeenCalled();
 });
-test("expired owners can export only their own agency without caching", async () => {
+test("admins can export only their own agency without caching", async () => {
   mocks.rows.mockResolvedValue({
     data: [{ data: { name: "=example" } }],
     error: null,
@@ -76,12 +70,4 @@ test("expired owners can export only their own agency without caching", async ()
   expect(mocks.rows).toHaveBeenCalledTimes(5);
   for (const call of mocks.rows.mock.calls)
     expect(call.slice(1)).toEqual(["agency_id", "agency-a"]);
-});
-test("suspended agencies cannot silently receive an empty export", async () => {
-  mocks.subscription.mockResolvedValue({
-    data: { status: "SUSPENDED" },
-    error: null,
-  });
-  expect((await GET()).status).toBe(403);
-  expect(mocks.rows).not.toHaveBeenCalled();
 });

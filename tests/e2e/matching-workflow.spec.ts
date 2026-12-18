@@ -2,8 +2,8 @@ import { testStorage } from "../fixtures/storage";
 import { expect, test, type Page } from "@playwright/test";
 
 // These browser-local fixture tests belonged to the removed public demo. Keep
-// them as a documented follow-up until an authenticated staging fixture exists.
-test.skip(true, "requires a controlled authenticated Supabase staging user");
+// them as a documented follow-up until an authenticated test fixture exists.
+test.skip(true, "requires a controlled authenticated Supabase test user");
 
 test.use({ actionTimeout: 5000 });
 test.beforeEach(async ({ page }) => {

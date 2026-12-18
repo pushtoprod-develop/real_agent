@@ -14,7 +14,17 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:start": "node scripts/local-db.mjs start",
+    "db:start:postgres": "node scripts/local-db.mjs postgres",
+    "db:stop": "node scripts/local-db.mjs stop",
+    "db:status": "node scripts/local-db.mjs status",
+    "db:reset:local": "node scripts/local-db.mjs reset",
+    "db:types": "node scripts/local-db.mjs types",
+    "db:test": "node scripts/local-db.mjs test",
+    "db:seed:local": "node scripts/local-db.mjs seed",
+    "db:seed:dummy": "node scripts/local-db.mjs dummy",
+    "db:diff": "node scripts/local-db.mjs diff"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
@@ -31,7 +41,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
+    "read-excel-file": "^9.3.29",
     "tailwind-merge": "^3.7.3",
+    "write-excel-file": "^4.1.18",
     "zod": "^4.6.7"
   },
   "devDependencies": {

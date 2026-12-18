@@ -45,12 +45,6 @@ export async function uploadPropertyImage(raw: unknown) {
       ok: false as const,
       message: "Your agency membership could not be verified.",
     };
-  const access = await client.rpc("assert_workspace_mutation");
-  if (access.error)
-    return {
-      ok: false as const,
-      message: "Your subscription does not allow image changes right now.",
-    };
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!secret)
     return { ok: false as const, message: "Image storage is not configured." };
@@ -167,12 +161,6 @@ export async function deletePropertyImage(storagePath: string) {
     .maybeSingle();
   if (!membership || !storagePath.startsWith(`${membership.agency_id}/`))
     return { ok: false as const, message: "Image access denied." };
-  const access = await client.rpc("assert_workspace_mutation");
-  if (access.error)
-    return {
-      ok: false as const,
-      message: "Your subscription does not allow image changes right now.",
-    };
   const service = createClient(config.url, process.env.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

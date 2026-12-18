@@ -18,10 +18,6 @@ export function AppShell({
   agentName,
   agencyName,
   signOutAction,
-  trialEndsAt,
-  gracePeriodEndsAt,
-  subscriptionStatus,
-  subscriptionCheckedAt,
 }: {
   children: ReactNode;
   live?: boolean;
@@ -29,10 +25,6 @@ export function AppShell({
   agentName?: string;
   agencyName?: string;
   signOutAction?: () => Promise<void>;
-  trialEndsAt?: string;
-  gracePeriodEndsAt?: string;
-  subscriptionStatus?: string;
-  subscriptionCheckedAt?: number;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -107,10 +99,6 @@ export function AppShell({
       value={{
         agencyName: agencyName ?? "Prime Properties",
         agentName: agentName ?? email ?? "Aarav Mehta",
-        trialEndsAt,
-        gracePeriodEndsAt,
-        subscriptionStatus,
-        subscriptionCheckedAt: subscriptionCheckedAt ?? 0,
         live,
       }}
     >

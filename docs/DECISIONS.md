@@ -16,3 +16,7 @@
 
 - **Pricing before activation.** Public pricing and domain calculations can ship with the browser demo. Billing writes, owner and platform administration, and runtime entitlement enforcement depend on verified tenant persistence.
 - **Historical amounts and calendar billing.** Production agreements snapshot their price. Renewals use a UTC calendar anchor and revenue calculations aggregate integer paise before rounding.
+
+## Local and production environments
+
+`APP_ENV` (`local` or `prod`) selects the data environment independently of the Next build mode. Production requires a hosted Supabase project URL and an HTTPS origin; local uses the Supabase CLI stack. Local SQL commands select the disposable Docker database. Historical migrations remain immutable. Local bootstrap supplies the platform event-trigger function referenced by the historical revocation. Release operators verify migrations before manually deploying the corresponding application build.

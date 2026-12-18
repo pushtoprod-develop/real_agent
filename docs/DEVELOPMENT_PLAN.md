@@ -65,14 +65,6 @@ The next phase is Supabase integration. Preserve the repository contracts, imple
 
 New workspaces start empty. Existing bundled sample records are removed by their original IDs when each browser repository loads. User-created records are retained, and automated fixtures live under `tests/fixtures`.
 
-## Product walkthrough
-
-The standalone workflow under `demo/` records the existing application with isolated fictional data and produces a narrated cut, silent cut, narration track, thumbnail and English captions. See [regeneration instructions](../demo/README.md).
-
-## Instagram Reel #01
-
-The 30-second vertical promo, English cover, subtitles, narration and post copy are under `marketing/instagram/reel-01/`. A clean Chromium recording verified both exact matches, exclusion of the over-budget property, shortlisting and the WhatsApp draft. FFprobe confirmed the 1080 × 1920, 30 fps MP4 with H.264 and AAC. See [regeneration instructions](../marketing/instagram/reel-01/README.md).
-
 ## Subscription groundwork
 
 - [x] Inspect Auth, agency membership, database persistence and RLS prerequisites.
@@ -109,9 +101,7 @@ The adapters were tested against an isolated PostgreSQL instance with an emulate
 - [x] Run the available Playwright desktop/mobile checks; keep staging-dependent workflows explicitly skipped.
 - [ ] Complete real-JWT isolation, email delivery, paid lifecycle, rate-limit, backup/restore, scale and physical-device evidence.
 
-The RC1 decision is **CONDITIONAL for restricted demonstrations** and **NO-GO for
-paid production onboarding** until the external evidence gates are recorded. See
-[RELEASE_CANDIDATE_RC1.md](RELEASE_CANDIDATE_RC1.md).
+The RC1 verification log and launch-readiness documents were removed with the billing system.
 
 ### Demo-readiness update (2026-12-10)
 
@@ -124,7 +114,7 @@ paid production onboarding** until the external evidence gates are recorded. See
 
 - [x] Explicitly revoke direct tenant-table writes and remove permissive property write policies; privileged writes remain server-only.
 - [x] Add email callback, password recovery and an owner-only JSON data export, with local authorization checks.
-- [x] Document staging setup, Auth configuration, recovery and security verification in [SUPABASE_STAGING.md](SUPABASE_STAGING.md).
+- [x] Document staging setup, Auth configuration, recovery and security verification.
 - [ ] Configure a dedicated Supabase staging project, generate types and verify real Auth/JWT sessions, direct API tenant isolation, callback delivery, expired/paid transitions and persistence across devices.
 - [x] Enforce database-side grace/read/export-only boundaries for workspace reads, shortlist writes and image Storage writes; owner export uses a server-only path.
 - [ ] Add distributed rate limiting, test backups/restoration, enable leaked-password protection and complete an independent security review.
@@ -151,3 +141,46 @@ Local PostgreSQL uses emulated identities and cannot prove real Supabase behavio
 - [ ] Connect the GitHub repository to Netlify and configure production environment variables.
 - [ ] Update Supabase Auth Site URL and callback allowlist for the deployed HTTPS origin.
 - [ ] Re-run hosted Auth, agency isolation, billing lifecycle, image storage and mobile verification before onboarding real agencies.
+
+## Environment separation
+
+- [x] Validate local, staging and production configuration at build and runtime. Pin distinct hosted project identities and restrict demo mode to local.
+- [x] Add Docker-backed local DB commands, fictional subscription and billing fixtures, environment setup, immutable migration guidance, and gated GitHub release workflows.
+- [x] Apply all 16 migrations to fresh local Postgres and verify the reset path, repeatable seed, SQL authorization and regenerated types. The local schema diff found no changes in public, private or Storage. A local bootstrap provides the hosted platform function referenced by an existing migration.
+- [x] Run the unit suite and public-route Playwright checks. Confirm reset, SQL tests and browser tests reject production targets.
+- [x] Verify the isolated local HTTP stack on CLI 2.117.0. The local launcher ignores existing linked-project metadata. Current-JWT and browser checks covered registration, PKCE confirmation through the local inbox, seeded sign-in, agency isolation, inventory and customer reads, shortlist writes, subscription rules, owner export, billing admin access, and private Storage uploads and signed reads.
+- [ ] Configure approved hosted projects, GitHub environments and reviewers, production backup evidence, Vercel scopes and SMTP. Compare current hosted migration history and drift, then verify staging Auth, Storage, current-JWT isolation and release smoke checks.
+
+## Google authentication
+
+- [x] Replace account entry with Supabase Google OAuth and reuse the canonical PKCE callback. Remove the app’s password and recovery screens.
+- [ ] Configure Google OAuth clients for local, staging and production. Verify new and returning accounts and existing agency membership on staging before disabling hosted email sign-in.
+
+- [x] Show an existing-workspace message when a returning Google user enters through registration. Keep the authenticated session available and show the Sign in link.
+
+## Team invitations and billing removal
+
+- [x] Remove billing, pricing, subscriptions, trial and grace-period gating, platform administration and the related code, tests and documents. Every agency member has access to all features.
+- [x] Rename the `OWNER` role to `ADMIN`. Agency creation now creates the admin membership and profile only.
+- [x] Add `agency_invitations` and the `invite_agent`, `accept_agency_invitation`, `revoke_agent_invitation`, `remove_agent` and `list_agency_team` functions in migration `20261218090000_team_invitations_remove_billing`.
+- [x] Add Settings → Team for admins to invite, cancel and remove agents, the `/auth/confirm` invitation route, and the Supabase invite email template.
+- [x] Pass format, lint, TypeScript, build, 54 Vitest tests and the public Playwright checks. The migrations, SQL tests and seed ran against a scratch PostgreSQL 15 instance with emulated Supabase Auth and Storage schemas.
+- [x] Verified on the local Supabase stack (Colima): `npm run db:reset:local`, `db:test`, `db:seed:local` and `db:types` pass. The generated types differ from the hand edit only in function order. The browser-driven invitation flow and the emailed link remain unverified.
+- [ ] Configure hosted staging and production Auth: the invite email template using `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`, Site URL, redirect URLs and SMTP. Then verify an invitation end to end.
+
+The billing sections above are superseded by this change and kept as history.
+
+## Two environments
+
+- [x] Reduce environments to `local` (local Supabase) and `prod` (one hosted project). Remove `staging`, `VERCEL_ENV` mapping and the paired project-ref checks. `APP_ENV` is `local` or `prod`, and production requires a `*.supabase.co` URL and an HTTPS `APP_URL`.
+- [x] Make the hosted release workflow and `scripts/hosted-migrations.mjs` production-only, driven by `SUPABASE_PROJECT_REF`.
+- [x] Point the Supabase MCP server at the local stack, and rewrite the environment and deployment documents.
+- [ ] Rename existing GitHub and host variables: set `APP_ENV` to `local` or `prod`, replace the two project-ref variables with `SUPABASE_PROJECT_REF`, and delete the `staging` GitHub environment and `develop` branch rules.
+
+## Excel import
+
+- [x] Add admin-only bulk import of properties and customers from `.xlsx` at Settings → Import, with a downloadable sample workbook (`/api/import/template`) and a committed copy in `docs/samples/`. See [IMPORT.md](IMPORT.md).
+- [x] Validate every row with the existing property and customer schemas, report problems by sheet, row and column, and import nothing if any row fails.
+- [x] Add `server_import_records`, which re-checks the admin role and saves all rows in one transaction. Each import creates new records, so importing the same file again duplicates them by design.
+- [x] Cover parsing, the server action and the database function (`npm run db:test`) with tests. The sample was imported twice into a local agency, producing two distinct sets of records, and then removed.
+- [ ] The upload form has not been exercised in a browser. The signed-in path (session, file upload, result panel) is covered by the unit tests and a direct database run only.
