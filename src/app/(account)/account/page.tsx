@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { control } from "@/features/properties/components/property-ui";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { agencySignupAllowed } from "@/lib/brand";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createAgency, signOut } from "../actions";
 import { PageHeader } from "@/components/layout/page-header";
@@ -55,6 +56,13 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
               <Link href="/settings/team">Manage team</Link>
             </Button>
           </div>
+        </div>
+      ) : !agencySignupAllowed() ? (
+        <div className="space-y-4 rounded-xl border border-border bg-card p-5">
+          <p className="text-muted-foreground">
+            This workspace is invitation only. Sign in with the email address
+            your agency admin invited, or ask them to send a new invitation.
+          </p>
         </div>
       ) : (
         <div className="space-y-4 rounded-xl border border-border bg-card p-5">

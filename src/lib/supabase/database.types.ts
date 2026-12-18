@@ -100,6 +100,21 @@ export type Database = {
           },
         ];
       };
+      app_settings: {
+        Row: {
+          agency_signup_open: boolean;
+          singleton: boolean;
+        };
+        Insert: {
+          agency_signup_open?: boolean;
+          singleton?: boolean;
+        };
+        Update: {
+          agency_signup_open?: boolean;
+          singleton?: boolean;
+        };
+        Relationships: [];
+      };
       customer_requirements: {
         Row: {
           agency_id: string;
@@ -160,6 +175,38 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "customers_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      leads: {
+        Row: {
+          agency_id: string;
+          created_at: string;
+          data: Json;
+          id: string;
+          updated_at: string;
+        };
+        Insert: {
+          agency_id: string;
+          created_at?: string;
+          data: Json;
+          id: string;
+          updated_at?: string;
+        };
+        Update: {
+          agency_id?: string;
+          created_at?: string;
+          data?: Json;
+          id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "leads_agency_id_fkey";
             columns: ["agency_id"];
             isOneToOne: false;
             referencedRelation: "agencies";

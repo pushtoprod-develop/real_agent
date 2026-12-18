@@ -2,6 +2,7 @@ import { BriefcaseBusiness } from "lucide-react";
 import Link from "next/link";
 import { Brand } from "./brand";
 import { navigation } from "./navigation";
+import { brand } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 export function AppSidebar({
@@ -22,7 +23,7 @@ export function AppSidebar({
       <Brand
         compact={compact}
         href={live ? "/dashboard" : "/"}
-        name={live ? (agencyName ?? "Your workspace") : "Propvia"}
+        name={live ? (agencyName ?? "Your workspace") : brand.name}
       />
       {!live && (
         <div

@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Propvia is a mobile-first workspace for Indian real estate agencies (properties, customers, deterministic matching, WhatsApp share drafts, agent invitations). Next.js App Router (v16, webpack build), React 19, strict TypeScript 6, Tailwind 4, shadcn/Radix, Zod 4, Supabase. `AGENTS.md` holds binding repo rules and warns this Next.js has breaking changes: read the relevant guide in `node_modules/next/dist/docs/` before writing Next code (note `src/proxy.ts` replaces `middleware.ts`). `docs/DEVELOPMENT_PLAN.md` defines scope and must be updated with completed work, pending items and verification blockers.
+Realty Workspace is a mobile-first workspace for Indian real estate agencies (properties, customers, deterministic matching, WhatsApp share drafts, agent invitations). Next.js App Router (v16, webpack build), React 19, strict TypeScript 6, Tailwind 4, shadcn/Radix, Zod 4, Supabase. `AGENTS.md` holds binding repo rules and warns this Next.js has breaking changes: read the relevant guide in `node_modules/next/dist/docs/` before writing Next code (note `src/proxy.ts` replaces `middleware.ts`). `docs/DEVELOPMENT_PLAN.md` defines scope and must be updated with completed work, pending items and verification blockers.
 
 ## Commands
 

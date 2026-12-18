@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { agencySignupAllowed } from "@/lib/brand";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { oauthRegistrationCookie } from "@/lib/supabase/oauth-intent";
 
@@ -35,6 +36,7 @@ export async function continueWithGoogle(form: FormData) {
 }
 
 export async function createAgency(form: FormData) {
+  if (!agencySignupAllowed()) redirect("/account?error=closed");
   const parsed = z
     .object({
       agency: z.string().trim().min(1).max(120),

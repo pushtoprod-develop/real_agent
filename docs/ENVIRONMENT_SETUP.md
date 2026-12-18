@@ -1,6 +1,6 @@
 # Environment setup
 
-Propvia has two environments, selected with `APP_ENV`.
+Realty Workspace has two environments, selected with `APP_ENV`.
 
 | Environment | APP_ENV | Supabase                                       | Deployment                           |
 | ----------- | ------- | ---------------------------------------------- | ------------------------------------ |

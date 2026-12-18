@@ -1,6 +1,6 @@
-# Propvia development chunks
+# Realty Workspace development chunks
 
-Use these 15 chunks to develop, verify, fix, or extend Propvia. Each chunk has a testable outcome.
+Use these 15 chunks to develop, verify, fix, or extend Realty Workspace. Each chunk has a testable outcome.
 
 | #   | Development chunk                    | Done when                                                                                                                         |
 | --- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |

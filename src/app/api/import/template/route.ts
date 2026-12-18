@@ -1,3 +1,4 @@
+import { filePrefix } from "@/lib/brand";
 import { adminContext } from "@/features/import/access";
 import { buildImportWorkbook } from "@/features/import/template";
 
@@ -15,8 +16,7 @@ export async function GET() {
     headers: {
       "Content-Type":
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition":
-        'attachment; filename="propvia-import-sample.xlsx"',
+      "Content-Disposition": `attachment; filename="${filePrefix()}-import-sample.xlsx"`,
       "Cache-Control": "no-store, private",
       "X-Content-Type-Options": "nosniff",
     },
