@@ -10,5 +10,4 @@
   # These values are intentionally public: Next.js embeds the NEXT_PUBLIC_*
   # configuration in the browser bundle, and workspace mode is not a secret.
   # Keep SUPABASE_SECRET_KEY out of this allowlist so it remains protected.
-  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_WORKSPACE_MODE,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
-
+  SECRETS_SCAN_OMIT_KEYS = "APP_ENV,APP_URL,NEXT_PUBLIC_WORKSPACE_MODE,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
