@@ -36,12 +36,13 @@ Local database (wrapper around the Supabase CLI in `scripts/local-db.mjs`): `db:
 
 **Auth/session**: `src/proxy.ts` refreshes Supabase session cookies on every request; `src/lib/supabase/server.ts` is the server client; Google OAuth callback in `src/app/auth/callback`; emailed invitations land on `src/app/auth/confirm` (token hash verified server-side, template in `supabase/templates/invite.html`). Verify sessions and memberships server-side, never trust client scope.
 
-**Routes** (`src/app`): `(dashboard)` = workspace (properties, customers, matching, dashboard, settings incl. `settings/team`), `(account)` = login/register/account (`/account` joins an invited user to their agency or lets them create one), `api/export` (admin only). Shared layout in `src/components/layout`, shadcn primitives in `src/components/ui`.
+**Routes** (`src/app`): `(dashboard)` = workspace (properties, customers, matching, dashboard, settings incl. `settings/team`), `(account)` = login/register/account (`/account` joins an invited user to their agency or lets them create one), `settings/import` (admin Excel import, `features/import`), `api/export` and `api/import/template` (admin only). Shared layout in `src/components/layout`, shadcn primitives in `src/components/ui`.
 
 **Database** (`supabase/migrations`, timestamped SQL): agencies, memberships, RLS, grants hardening, private image storage and team invitations. Roles are `ADMIN` (creates the agency, manages the team) and `AGENT`; both can use every feature, and access is membership-only (`private.is_member`). Invitations go through the `invite_agent` / `accept_agency_invitation` / `revoke_agent_invitation` / `remove_agent` functions. Changes to tables need matching grants/RLS and regenerated types. Docs: `docs/DATABASE.md`, `DATABASE_MIGRATIONS.md`.
 
 ## Conventions that matter
 
+- Excel import creates new records on every upload (no dedupe, by design) and is all-or-nothing via `server_import_records`; see `docs/IMPORT.md`.
 - Money: property/customer amounts are whole INR rupees with Indian formatting (lakh/crore).
 - Use fictional data in local; no credentials in the repo (`.env*.local` are local only).
 - Billing was removed; reintroduce it only as a scheduled phase. WhatsApp Business API, AI, native apps and PWA are scheduled for later phases; don't build them early.

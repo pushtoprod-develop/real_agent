@@ -31,4 +31,22 @@ reset role;
 do $$ begin
  if (select count(*) from public.customers where agency_id=current_setting('test.agency_a')::uuid) <> 1 or (select count(*) from public.customer_requirements where agency_id=current_setting('test.agency_a')::uuid) <> 1 then raise exception 'Customer transaction inconsistent'; end if;
 end $$;
+-- Bulk import: admins only, new records on every run, all-or-nothing.
+set local role service_role;
+select public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',:'a_aid','[{"title":"Imported one"},{"title":"Imported two"}]','[{"customer":{"name":"Imported buyer"},"requirement":{"city":"Pune"}}]');
+select public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',:'a_aid','[{"title":"Imported one"},{"title":"Imported two"}]','[{"customer":{"name":"Imported buyer"},"requirement":{"city":"Pune"}}]');
+do $$ begin
+ if (select count(*) from public.properties where agency_id=current_setting('test.agency_a')::uuid and data->>'title' like 'Imported%') <> 4 then raise exception 'Repeat import must create new records'; end if;
+ if (select count(distinct id) from public.properties where agency_id=current_setting('test.agency_a')::uuid and data->>'title' like 'Imported%') <> 4 then raise exception 'Imported records must have distinct ids'; end if;
+ begin perform public.server_import_records('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',current_setting('test.agency_a')::uuid,'[]','[]'); raise exception 'Cross agency import'; exception when insufficient_privilege then null; end;
+ begin perform public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_setting('test.agency_a')::uuid,'{}','[]'); raise exception 'Invalid payload accepted'; exception when sqlstate '22023' then null; end;
+ begin perform public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_setting('test.agency_a')::uuid,'[{"title":"Rolled back"},"not an object"]','[]'); raise exception 'Bad row accepted'; exception when others then if sqlerrm = 'Bad row accepted' then raise; end if; end;
+ if exists(select 1 from public.properties where data->>'title'='Rolled back') then raise exception 'Import was not all-or-nothing'; end if;
+end $$;
+reset role;
+set local role authenticated;
+do $$ begin
+ begin perform public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_setting('test.agency_a')::uuid,'[]','[]'); raise exception 'Authenticated user called import'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
 rollback;

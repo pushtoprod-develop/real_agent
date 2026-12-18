@@ -19,32 +19,30 @@ export function AppSidebar({
 }) {
   return (
     <div className="flex h-full flex-col gap-8 p-4">
-      <Brand compact={compact} href={live ? "/dashboard" : "/"} />
-      <div
-        title={
-          compact
-            ? live
-              ? (agencyName ?? "Your workspace")
-              : "Prime Properties · Pune"
-            : undefined
-        }
-        className={cn(
-          "flex items-center gap-3 rounded-xl border border-border p-2",
-          compact && "justify-center border-transparent",
-        )}
-      >
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-          <BriefcaseBusiness size={17} aria-hidden />
-        </span>
-        <div className={compact ? "sr-only" : ""}>
-          <p className="break-words text-sm font-semibold">
-            {live ? (agencyName ?? "Your workspace") : "Prime Properties"}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {live ? "Propvia" : "Pune, Maharashtra"}
-          </p>
+      <Brand
+        compact={compact}
+        href={live ? "/dashboard" : "/"}
+        name={live ? (agencyName ?? "Your workspace") : "Propvia"}
+      />
+      {!live && (
+        <div
+          title={compact ? "Prime Properties · Pune" : undefined}
+          className={cn(
+            "flex items-center gap-3 rounded-xl border border-border p-2",
+            compact && "justify-center border-transparent",
+          )}
+        >
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <BriefcaseBusiness size={17} aria-hidden />
+          </span>
+          <div className={compact ? "sr-only" : ""}>
+            <p className="break-words text-sm font-semibold">
+              Prime Properties
+            </p>
+            <p className="text-xs text-muted-foreground">Pune, Maharashtra</p>
+          </div>
         </div>
-      </div>
+      )}
       <nav aria-label="Workspace" className="space-y-1">
         {!compact && (
           <p className="px-3 pb-2 text-xs font-semibold text-muted-foreground">

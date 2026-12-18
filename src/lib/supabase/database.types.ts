@@ -350,6 +350,15 @@ export type Database = {
         Args: { target_invitation: string };
         Returns: undefined;
       };
+      server_import_records: {
+        Args: {
+          actor: string;
+          agency: string;
+          customer_rows: Json;
+          property_rows: Json;
+        };
+        Returns: Json;
+      };
       server_save_customer: {
         Args: {
           actor: string;

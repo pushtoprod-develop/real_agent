@@ -176,3 +176,11 @@ The billing sections above are superseded by this change and kept as history.
 - [x] Make the hosted release workflow and `scripts/hosted-migrations.mjs` production-only, driven by `SUPABASE_PROJECT_REF`.
 - [x] Point the Supabase MCP server at the local stack, and rewrite the environment and deployment documents.
 - [ ] Rename existing GitHub and host variables: set `APP_ENV` to `local` or `prod`, replace the two project-ref variables with `SUPABASE_PROJECT_REF`, and delete the `staging` GitHub environment and `develop` branch rules.
+
+## Excel import
+
+- [x] Add admin-only bulk import of properties and customers from `.xlsx` at Settings → Import, with a downloadable sample workbook (`/api/import/template`) and a committed copy in `docs/samples/`. See [IMPORT.md](IMPORT.md).
+- [x] Validate every row with the existing property and customer schemas, report problems by sheet, row and column, and import nothing if any row fails.
+- [x] Add `server_import_records`, which re-checks the admin role and saves all rows in one transaction. Each import creates new records, so importing the same file again duplicates them by design.
+- [x] Cover parsing, the server action and the database function (`npm run db:test`) with tests. The sample was imported twice into a local agency, producing two distinct sets of records, and then removed.
+- [ ] The upload form has not been exercised in a browser. The signed-in path (session, file upload, result panel) is covered by the unit tests and a direct database run only.
