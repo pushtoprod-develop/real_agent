@@ -20,27 +20,33 @@ export function supabaseConfig(
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   },
 ) {
-  const environment = env.APP_ENV ?? "dev";
+  const environment = env.APP_ENV ?? "local";
   const mode = env.NEXT_PUBLIC_WORKSPACE_MODE || "supabase";
   if (
-    !["dev", "prod"].includes(environment) ||
+    !["local", "prod"].includes(environment) ||
     (env.NODE_ENV === "production" && !env.APP_ENV) ||
-    (env.NODE_ENV === "development" && environment !== "dev")
+    (env.NODE_ENV === "development" && environment !== "local")
   ) {
-    throw new Error("APP_ENV must be dev or prod and match the build.");
+    throw new Error("APP_ENV must be local or prod and match the build.");
   }
 
   const publicUrl = env.NEXT_PUBLIC_SUPABASE_URL;
   const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const secret = env.SUPABASE_SECRET_KEY;
-  if (mode === "demo" && environment === "dev" && !publicUrl && !key && !secret)
+  if (
+    mode === "demo" &&
+    environment === "local" &&
+    !publicUrl &&
+    !key &&
+    !secret
+  )
     return null;
   if (mode !== "supabase")
     throw new Error(
       "Workspace mode must be supabase outside an isolated local demo.",
     );
 
-  const local = environment === "dev";
+  const local = environment === "local";
   const url = publicUrl || (local ? "http://127.0.0.1:54321" : "");
   const ref = /^https:\/\/([a-z0-9]{20})\.supabase\.co$/.exec(url)?.[1];
   if (local ? url !== "http://127.0.0.1:54321" : !ref) {

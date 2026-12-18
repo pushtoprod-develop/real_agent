@@ -1,6 +1,6 @@
 # Deployment
 
-Production is the only hosted environment. Development runs locally. Configure the host and Supabase using [Environment setup](ENVIRONMENT_SETUP.md). Build each release with the production variables because Next embeds the public variables at build time.
+Production is the only hosted environment. Local development uses the Supabase CLI stack. Configure the host and Supabase using [Environment setup](ENVIRONMENT_SETUP.md). Build each release with the production variables because Next embeds the public variables at build time.
 
 ## GitHub environment
 

@@ -2,20 +2,20 @@ import { expect, test } from "vitest";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 const ref = "abcdefghijklmnopqrst";
-const dev = {
+const local = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
   SUPABASE_SECRET_KEY: "sb_secret_test",
   APP_URL: "http://localhost:3000",
 };
 const prod = {
-  ...dev,
+  ...local,
   APP_ENV: "prod",
   APP_URL: "https://app.example.test",
   NEXT_PUBLIC_SUPABASE_URL: `https://${ref}.supabase.co`,
 };
 
-test("dev defaults to loopback and requires explicit demo mode", () => {
-  expect(supabaseConfig(dev)?.url).toBe("http://127.0.0.1:54321");
+test("local defaults to loopback and requires explicit demo mode", () => {
+  expect(supabaseConfig(local)?.url).toBe("http://127.0.0.1:54321");
   expect(() => supabaseConfig({})).toThrow();
   expect(supabaseConfig({ NEXT_PUBLIC_WORKSPACE_MODE: "demo" })).toBeNull();
   expect(() =>

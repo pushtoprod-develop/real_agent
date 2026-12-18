@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Public-route checks use synthetic keys and never authenticate or write data.
 const localEnv = {
-  APP_ENV: "dev",
+  APP_ENV: "local",
   NEXT_PUBLIC_WORKSPACE_MODE: "supabase",
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_playwright",
@@ -11,7 +11,7 @@ const localEnv = {
 };
 
 if (
-  (process.env.APP_ENV && process.env.APP_ENV !== "dev") ||
+  (process.env.APP_ENV && process.env.APP_ENV !== "local") ||
   (process.env.NEXT_PUBLIC_SUPABASE_URL &&
     process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321")
 ) {

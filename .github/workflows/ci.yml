@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      APP_ENV: dev
+      APP_ENV: local
       NEXT_PUBLIC_WORKSPACE_MODE: demo
       SUPABASE_TELEMETRY_DISABLED: "1"
     steps:

@@ -4,10 +4,10 @@ Propvia has two environments, selected with `APP_ENV`.
 
 | Environment | APP_ENV | Supabase                                       | Deployment                           |
 | ----------- | ------- | ---------------------------------------------- | ------------------------------------ |
-| Development | `dev`   | Local CLI stack at `http://127.0.0.1:54321`    | `npm run dev` on the developer's Mac |
+| Local       | `local` | Local CLI stack at `http://127.0.0.1:54321`    | `npm run dev` on the developer's Mac |
 | Production  | `prod`  | One hosted project containing customer records | Canonical HTTPS domain               |
 
-In both environments set `NEXT_PUBLIC_WORKSPACE_MODE=supabase`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and a canonical `APP_URL`. In production also set `NEXT_PUBLIC_SUPABASE_URL` to `https://<project-ref>.supabase.co`, and set `SUPABASE_PROJECT_REF` for the release scripts. Development defaults to the local URL. Opaque keys come from the matching project dashboard. Never put the server key, database password or SMTP credential in a public variable. The app refuses to start when `APP_ENV` is missing in a production build, when production points at anything but a hosted project over HTTPS, or when demo mode is used outside `dev`.
+In both environments set `NEXT_PUBLIC_WORKSPACE_MODE=supabase`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and a canonical `APP_URL`. In production also set `NEXT_PUBLIC_SUPABASE_URL` to `https://<project-ref>.supabase.co`, and set `SUPABASE_PROJECT_REF` for the release scripts. Local defaults to the local URL. Opaque keys come from the matching project dashboard. Never put the server key, database password or SMTP credential in a public variable. The app refuses to start when `APP_ENV` is missing in a production build, when production points at anything but a hosted project over HTTPS, or when demo mode is used outside `local`.
 
 Keep production credentials and dashboard access restricted. Local seed credentials belong exclusively to local Docker.
 

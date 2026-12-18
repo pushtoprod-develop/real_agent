@@ -27,8 +27,8 @@ Local database (wrapper around the Supabase CLI in `scripts/local-db.mjs`): `db:
 
 **Two workspace modes**, chosen by `NEXT_PUBLIC_WORKSPACE_MODE` (`src/features/workspace/client.ts`, `src/lib/supabase/config.ts`):
 
-- `demo`: browser-local persistence (versioned localStorage keys such as `propvia:properties:v1`) with fictional fixtures; only valid with `APP_ENV=dev` and no Supabase keys. Unit tests force this mode (see `vitest.config.mts`).
-- `supabase` (default): authenticated, agency-scoped persistence. `supabaseConfig()` throws unless `APP_ENV` is `dev` (local stack, loopback URLs) or `prod` (hosted `*.supabase.co` project, HTTPS `APP_URL`) and matches `NODE_ENV`. Env vars are listed in `.env.example`.
+- `demo`: browser-local persistence (versioned localStorage keys such as `propvia:properties:v1`) with fictional fixtures; only valid with `APP_ENV=local` and no Supabase keys. Unit tests force this mode (see `vitest.config.mts`).
+- `supabase` (default): authenticated, agency-scoped persistence. `supabaseConfig()` throws unless `APP_ENV` is `local` (local stack, loopback URLs) or `prod` (hosted `*.supabase.co` project, HTTPS `APP_URL`) and matches `NODE_ENV`. Env vars are listed in `.env.example`.
 
 **Feature modules** in `src/features/{properties,customers,matching,team,dashboard,workspace}` own their schema (Zod), pure domain logic, repository and UI. Repositories (`repository.ts`) are asynchronous contracts with a demo localStorage adapter; `use-*.ts` hooks subscribe views to repository changes (same tab and cross-tab). Pages are Server Components that mount client views, so prerendering never touches localStorage. `actions.ts` files are server actions for the Supabase path. Customer + requirement changes are saved together in one write.
 
@@ -43,7 +43,7 @@ Local database (wrapper around the Supabase CLI in `scripts/local-db.mjs`): `db:
 ## Conventions that matter
 
 - Money: property/customer amounts are whole INR rupees with Indian formatting (lakh/crore).
-- Use fictional data in dev; no credentials in the repo (`.env*.local` are local only).
+- Use fictional data in local; no credentials in the repo (`.env*.local` are local only).
 - Billing was removed; reintroduce it only as a scheduled phase. WhatsApp Business API, AI, native apps and PWA are scheduled for later phases; don't build them early.
 - Tests: unit/component tests in `tests/unit`, shared fictional fixtures in `tests/fixtures`, e2e in `tests/e2e`. Reuse the shared fixture source for the demo.
 - Deployment is Netlify/Vercel (`netlify.toml`, `vercel.json`); see `docs/DEPLOYMENT.md` and `docs/ENVIRONMENT_SETUP.md`.

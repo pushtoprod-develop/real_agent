@@ -22,7 +22,7 @@ The browser suite builds and starts an isolated test app on port 3100 and checks
 
 ## Deployment
 
-Propvia has two environments: `dev` (local Supabase) and `prod` (one hosted project). See [Environment setup](docs/ENVIRONMENT_SETUP.md), [Database migrations](docs/DATABASE_MIGRATIONS.md), and the [Deployment checklist](docs/DEPLOYMENT.md).
+Propvia has two environments: `local` (local Supabase) and `prod` (one hosted project). See [Environment setup](docs/ENVIRONMENT_SETUP.md), [Database migrations](docs/DATABASE_MIGRATIONS.md), and the [Deployment checklist](docs/DEPLOYMENT.md).
 
 ## Try the property inventory
 

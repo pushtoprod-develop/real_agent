@@ -172,7 +172,7 @@ The billing sections above are superseded by this change and kept as history.
 
 ## Two environments
 
-- [x] Reduce environments to `dev` (local Supabase) and `prod` (one hosted project). Remove `staging`, `VERCEL_ENV` mapping and the paired project-ref checks. `APP_ENV` is `dev` or `prod`, and production requires a `*.supabase.co` URL and an HTTPS `APP_URL`.
+- [x] Reduce environments to `local` (local Supabase) and `prod` (one hosted project). Remove `staging`, `VERCEL_ENV` mapping and the paired project-ref checks. `APP_ENV` is `local` or `prod`, and production requires a `*.supabase.co` URL and an HTTPS `APP_URL`.
 - [x] Make the hosted release workflow and `scripts/hosted-migrations.mjs` production-only, driven by `SUPABASE_PROJECT_REF`.
 - [x] Point the Supabase MCP server at the local stack, and rewrite the environment and deployment documents.
-- [ ] Rename existing GitHub and host variables: set `APP_ENV` to `dev` or `prod`, replace the two project-ref variables with `SUPABASE_PROJECT_REF`, and delete the `staging` GitHub environment and `develop` branch rules.
+- [ ] Rename existing GitHub and host variables: set `APP_ENV` to `local` or `prod`, replace the two project-ref variables with `SUPABASE_PROJECT_REF`, and delete the `staging` GitHub environment and `develop` branch rules.

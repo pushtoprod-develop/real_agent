@@ -108,7 +108,7 @@ try {
   }
   if (
     ["reset", "test", "seed"].includes(operation) &&
-    ((process.env.APP_ENV && process.env.APP_ENV !== "dev") ||
+    ((process.env.APP_ENV && process.env.APP_ENV !== "local") ||
       (process.env.NEXT_PUBLIC_SUPABASE_URL &&
         process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321"))
   ) {

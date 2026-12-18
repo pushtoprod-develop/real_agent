@@ -39,4 +39,4 @@ Use the npm commands even if this checkout has been linked to a hosted project. 
 
 For mobile LAN UI checks set `NEXT_ALLOWED_DEV_ORIGINS` to the phone-visible host address before running `npm run dev`. Keep the server-to-Supabase connection on loopback. Complete Google OAuth on the development host using the canonical loopback origin. Keep LAN access on a trusted development network.
 
-For an isolated browser demo set `APP_ENV=dev` and `NEXT_PUBLIC_WORKSPACE_MODE=demo`, and clear the URL and both keys. Playwright builds an isolated app on port 3100 with synthetic loopback keys for public routes and anonymous access checks.
+For an isolated browser demo set `APP_ENV=local` and `NEXT_PUBLIC_WORKSPACE_MODE=demo`, and clear the URL and both keys. Playwright builds an isolated app on port 3100 with synthetic loopback keys for public routes and anonymous access checks.
