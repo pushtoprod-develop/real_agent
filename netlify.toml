@@ -8,3 +8,8 @@
   # configuration in the browser bundle, and workspace mode is not a secret.
   # Keep SUPABASE_SECRET_KEY out of this allowlist so it remains protected.
   SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_WORKSPACE_MODE,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+
+# The app refuses to build without APP_ENV. Production is the only hosted
+# environment, so only the production context is marked as prod.
+[context.production.environment]
+  APP_ENV = "prod"
