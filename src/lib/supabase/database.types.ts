@@ -337,17 +337,17 @@ export type Database = {
       };
       invite_agent: { Args: { invitee_email: string }; Returns: string };
       list_agency_team: { Args: never; Returns: Json };
-      remove_agent: { Args: { target_user: string }; Returns: undefined };
-      revoke_agent_invitation: {
-        Args: { target_invitation: string };
-        Returns: undefined;
-      };
       mutate_shortlist: {
         Args: {
           operation?: string;
           target_customer: string;
           target_property?: string;
         };
+        Returns: undefined;
+      };
+      remove_agent: { Args: { target_user: string }; Returns: undefined };
+      revoke_agent_invitation: {
+        Args: { target_invitation: string };
         Returns: undefined;
       };
       server_save_customer: {

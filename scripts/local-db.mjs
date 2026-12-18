@@ -36,7 +36,7 @@ function localCli(args, options) {
   workdir = mkdtempSync(join(tmpdir(), "propvia-supabase-"));
   const inputs = join(workdir, "supabase");
   mkdirSync(inputs);
-  for (const file of ["config.toml", "roles.sql", "migrations"]) {
+  for (const file of ["config.toml", "roles.sql", "migrations", "templates"]) {
     cpSync(join("supabase", file), join(inputs, file), { recursive: true });
   }
   if (operation === "start") {

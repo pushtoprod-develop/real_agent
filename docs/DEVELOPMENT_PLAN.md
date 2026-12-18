@@ -165,7 +165,7 @@ Local PostgreSQL uses emulated identities and cannot prove real Supabase behavio
 - [x] Add `agency_invitations` and the `invite_agent`, `accept_agency_invitation`, `revoke_agent_invitation`, `remove_agent` and `list_agency_team` functions in migration `20261218090000_team_invitations_remove_billing`.
 - [x] Add Settings → Team for admins to invite, cancel and remove agents, the `/auth/confirm` invitation route, and the Supabase invite email template.
 - [x] Pass format, lint, TypeScript, build, 54 Vitest tests and the public Playwright checks. The migrations, SQL tests and seed ran against a scratch PostgreSQL 15 instance with emulated Supabase Auth and Storage schemas.
-- [ ] Docker was unavailable, so `npm run db:test`, `npm run db:types` (types were edited by hand) and the browser-driven invitation flow are unverified against the Supabase stack. Run them locally before merging.
+- [x] Verified on the local Supabase stack (Colima): `npm run db:reset:local`, `db:test`, `db:seed:local` and `db:types` pass. The generated types differ from the hand edit only in function order. The browser-driven invitation flow and the emailed link remain unverified.
 - [ ] Configure hosted staging and production Auth: the invite email template using `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`, Site URL, redirect URLs and SMTP. Then verify an invitation end to end.
 
 The billing sections above are superseded by this change and kept as history.
