@@ -200,3 +200,19 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [x] Apply the same feedback to Google sign-in, create agency, sign out (page and menu), invite, remove and cancel invitation, profile save, Excel import, archive and restore dialogs, demo resets, image delete, sidebar links and property View/Edit links.
 - [x] Unit tests in `tests/unit/loading-states.test.tsx`. Format, lint, typecheck, unit tests and e2e (build included) pass.
 - [ ] Not yet checked by hand in a browser against the signed-in Supabase workspace, and not tested on a throttled network.
+
+## UI/UX audit fixes
+
+- [x] Confirm before removing an agent, cancelling an invitation and deleting a photo (`ConfirmActionForm` and `ConfirmDialog` in `components/ui/confirm-dialog.tsx`). The confirm button shows progress, and a failure stays visible in the dialog.
+- [x] Errors and warnings no longer auto-dismiss (`Feedback`, inventory toast). They have a dismiss button. Success messages still fade. Feedback boxes use the dark theme tokens instead of pastel colours.
+- [x] Phone numbers are tap-to-call with a WhatsApp link (`PhoneLink`) in the customer list, customer detail and property owner details. Unparseable numbers and the fictional 555-01xx range stay plain text.
+- [x] Tables have screen-reader captions, and the customer table date uses `<time>`.
+- [x] The customer list shows a count on "Filters" and removable chips for active filters.
+- [x] Shared `Pagination` for customers and inventory: scrolls to the top on page change and announces the page.
+- [x] Replace `window.confirm` for "Discard unsaved changes?" with the shared dialog. Discarding also clears the saved local draft.
+- [x] Sortable column headers with `aria-sort` where the engines support a sort: Property and Price on inventory, Customer and Updated on customers. Clicking an active header steps back to the default order.
+- [x] Remember page, filters, search and sort when returning to the customer and property lists (`useSessionState`, per browser tab).
+- [x] Sticky table headers, a search clear button and `autoComplete="off"` on customer and property fields.
+- [x] Light theme (Light, Dark, Auto in the account menu, saved per browser, Auto by default). A custom brand colour overrides the theme primary in both themes, so a custom brand must read well on dark and light backgrounds.
+- [x] Checked in a browser against demo data at 390, 1280 and 1600px. The 8-column customer table did not fit at 1280px (rows over 200px tall, numbers split mid-word), so tables now appear from 1536px and a 3-column card grid is used below that. The Actions column is wider.
+- [ ] Not checked: the signed-in Supabase views, the remembered-view behaviour in a real browser (unit tested only) and the light theme with a custom brand colour.

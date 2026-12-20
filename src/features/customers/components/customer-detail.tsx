@@ -1,4 +1,5 @@
 "use client";
+import { PhoneLink } from "@/components/ui/phone-link";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useInventory } from "@/features/properties/use-inventory";
@@ -105,7 +106,10 @@ export function CustomerDetail({
           </div>
           <DetailGrid
             items={[
-              ["Mobile number", customer.phone],
+              [
+                "Mobile number",
+                <PhoneLink key="phone" phone={customer.phone} />,
+              ],
               ["Email", customer.email],
               [
                 "Lead source",

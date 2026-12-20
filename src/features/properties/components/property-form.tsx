@@ -13,6 +13,7 @@ import {
 } from "react";
 import { useForm, useWatch, type RegisterOptions } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { useDraftStorage } from "@/lib/use-draft-storage";
 import {
@@ -106,6 +107,7 @@ export function PropertyForm({ property }: { property?: Property }) {
   const router = useRouter();
   const formId = useId();
   const locked = useRef(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
   const [status, setStatus] = useState("Saving property…");
   const [navigating, startNavigation] = useTransition();
   const {
@@ -198,7 +200,12 @@ export function PropertyForm({ property }: { property?: Property }) {
     inputMode?: "numeric" | "decimal" | "tel",
   ) {
     return field(name, label, (props) => (
-      <input {...props} inputMode={inputMode} {...register(name, options)} />
+      <input
+        {...props}
+        autoComplete="off"
+        inputMode={inputMode}
+        {...register(name, options)}
+      />
     ));
   }
 
@@ -455,8 +462,8 @@ export function PropertyForm({ property }: { property?: Property }) {
           variant="outline"
           disabled={busy}
           onClick={() => {
-            if (!isDirty || window.confirm("Discard unsaved changes?"))
-              router.push(target);
+            if (isDirty) setDiscardOpen(true);
+            else router.push(target);
           }}
         >
           Cancel
@@ -467,6 +474,19 @@ export function PropertyForm({ property }: { property?: Property }) {
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title="Discard unsaved changes?"
+        description="Your edits to this form will be lost, including the draft saved on this device."
+        confirmLabel="Discard changes"
+        pendingLabel="Leaving…"
+        destructive
+        onConfirm={() => {
+          clearDraft();
+          router.push(target);
+        }}
+      />
     </form>
   );
 }

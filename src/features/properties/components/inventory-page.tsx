@@ -1,9 +1,12 @@
 "use client";
 
+import { useSessionState } from "@/lib/use-session-state";
+import { SearchInput } from "@/components/ui/search-input";
+import { Pagination } from "@/components/ui/pagination";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Plus, Search, SlidersHorizontal } from "lucide-react";
+import { Plus, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,12 +34,27 @@ import {
 
 export function InventoryPage() {
   const state = useInventory();
-  const [filters, setFilters] = useState(emptyFilters);
-  const [search, setSearch] = useState("");
-  const [scope, setScope] = useState<"active" | "archived">("active");
-  const [sort, setSort] = useState<SortOrder>("newest");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [filters, setFilters] = useSessionState(
+    "propvia:view:properties:filters:v1",
+    emptyFilters,
+  );
+  const [search, setSearch] = useSessionState(
+    "propvia:view:properties:search:v1",
+    "",
+  );
+  const [scope, setScope] = useSessionState<"active" | "archived">(
+    "propvia:view:properties:scope:v1",
+    "active",
+  );
+  const [sort, setSort] = useSessionState<SortOrder>(
+    "propvia:view:properties:sort:v1",
+    "newest",
+  );
+  const [page, setPage] = useSessionState("propvia:view:properties:page:v1", 1);
+  const [pageSize, setPageSize] = useSessionState(
+    "propvia:view:properties:size:v1",
+    10,
+  );
   const deferredSearch = useDeferredValue(search);
 
   function change<K extends keyof Filters>(key: K, value: Filters[K]) {
@@ -152,24 +170,15 @@ export function InventoryPage() {
               </Button>
             </div>
             <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-              <label className="relative block">
-                <Search
-                  size={17}
-                  aria-hidden
-                  className="pointer-events-none absolute left-3 top-3.5 text-muted-foreground"
-                />
-                <span className="sr-only">Search properties</span>
-                <input
-                  type="search"
-                  className={`${control} pl-9`}
-                  placeholder="Search by title, society or location"
-                  value={search}
-                  onChange={(event) => {
-                    setSearch(event.target.value);
-                    setPage(1);
-                  }}
-                />
-              </label>
+              <SearchInput
+                label="Search properties"
+                placeholder="Search by title, society or location"
+                value={search}
+                onChange={(value) => {
+                  setSearch(value);
+                  setPage(1);
+                }}
+              />
               <label className="flex items-center gap-2 text-sm">
                 <span className="shrink-0">Sort by</span>
                 <select
@@ -266,7 +275,14 @@ export function InventoryPage() {
                 found
               </p>
               {result.total ? (
-                <InventoryResults properties={result.items} />
+                <InventoryResults
+                  properties={result.items}
+                  sort={sort}
+                  onSort={(next) => {
+                    setSort(next);
+                    setPage(1);
+                  }}
+                />
               ) : (
                 <section className={`${panel} p-6`}>
                   <h2 className="font-semibold">
@@ -299,47 +315,14 @@ export function InventoryPage() {
                 </section>
               )}
               {result.total > 0 && (
-                <nav
-                  aria-label="Inventory pagination"
-                  className="flex flex-wrap items-center justify-between gap-3"
-                >
-                  <label className="flex items-center gap-2 text-sm">
-                    <span className="shrink-0">Per page</span>
-                    <select
-                      className={control}
-                      value={pageSize}
-                      onChange={(event) => {
-                        setPageSize(Number(event.target.value));
-                        setPage(1);
-                      }}
-                    >
-                      <option>10</option>
-                      <option>25</option>
-                      <option>50</option>
-                    </select>
-                  </label>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={result.page === 1}
-                      onClick={() => setPage(result.page - 1)}
-                    >
-                      Previous
-                    </Button>
-                    <span className="text-sm">
-                      Page {result.page} of {result.pageCount}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={result.page === result.pageCount}
-                      onClick={() => setPage(result.page + 1)}
-                    >
-                      Next
-                    </Button>
-                  </div>
-                </nav>
+                <Pagination
+                  label="Inventory pagination"
+                  page={result.page}
+                  pageCount={result.pageCount}
+                  pageSize={pageSize}
+                  onPage={setPage}
+                  onPageSize={setPageSize}
+                />
               )}
             </>
           )}

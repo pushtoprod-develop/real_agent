@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { PhoneLink } from "@/components/ui/phone-link";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -31,7 +33,7 @@ function Back() {
   );
 }
 
-function Details({ items }: { items: [string, string | undefined][] }) {
+function Details({ items }: { items: [string, ReactNode][] }) {
   return (
     <dl className="grid min-w-0 gap-4 sm:grid-cols-2">
       {items.map(([label, value]) => (
@@ -190,7 +192,10 @@ export function PropertyDetail({
           <Details
             items={[
               ["Owner name", property.ownerName],
-              ["Owner phone number", property.ownerPhone],
+              [
+                "Owner phone number",
+                <PhoneLink key="phone" phone={property.ownerPhone} />,
+              ],
               ["Internal notes", property.internalNotes],
             ]}
           />

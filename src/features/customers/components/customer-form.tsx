@@ -10,6 +10,7 @@ import {
   type RegisterOptions,
 } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { useDraftStorage } from "@/lib/use-draft-storage";
 import { normalise } from "@/lib/normalise";
@@ -62,6 +63,8 @@ export function CustomerForm({ record }: { record?: CustomerRecord }) {
   const router = useRouter();
   const id = useId();
   const locked = useRef(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const cancelHref = record ? customerUrl(record.customer.id) : "/customers";
   const [submitting, setSubmitting] = useState<"save" | "match" | null>(null);
   const [status, setStatus] = useState("Saving customer…");
   const [navigating, startNavigation] = useTransition();
@@ -205,7 +208,12 @@ export function CustomerForm({ record }: { record?: CustomerRecord }) {
     inputMode?: "tel" | "email" | "numeric" | "decimal",
   ) {
     return field(name, label, (props) => (
-      <input {...props} inputMode={inputMode} {...register(name, options)} />
+      <input
+        {...props}
+        autoComplete="off"
+        inputMode={inputMode}
+        {...register(name, options)}
+      />
     ));
   }
   function select(
@@ -542,14 +550,13 @@ export function CustomerForm({ record }: { record?: CustomerRecord }) {
         </Button>
         <Button asChild variant="ghost">
           <Link
-            href={record ? customerUrl(record.customer.id) : "/customers"}
+            href={cancelHref}
             onClick={(event) => {
-              if (
-                busy ||
-                (formState.isDirty &&
-                  !window.confirm("Discard unsaved changes?"))
-              )
+              if (busy) event.preventDefault();
+              else if (formState.isDirty) {
                 event.preventDefault();
+                setDiscardOpen(true);
+              }
             }}
           >
             Cancel
@@ -561,6 +568,19 @@ export function CustomerForm({ record }: { record?: CustomerRecord }) {
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title="Discard unsaved changes?"
+        description="Your edits to this form will be lost, including the draft saved on this device."
+        confirmLabel="Discard changes"
+        pendingLabel="Leaving…"
+        destructive
+        onConfirm={() => {
+          clearDraft();
+          router.push(cancelHref);
+        }}
+      />
     </form>
   );
 }
