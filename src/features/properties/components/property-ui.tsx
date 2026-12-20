@@ -9,6 +9,7 @@ import {
   KeyRound,
   CheckCircle2,
   CircleAlert,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -271,7 +272,9 @@ export function InventoryNotice() {
           ? { message: detail, tone: "success" }
           : detail,
       );
-      timeout = setTimeout(() => setNotice(null), 5000);
+      const next = typeof detail === "string" ? "success" : detail.tone;
+      // Only success fades; errors and warnings stay until dismissed.
+      if (next === "success") timeout = setTimeout(() => setNotice(null), 6000);
     };
     window.addEventListener(noticeEvent, listener);
     return () => {
@@ -291,6 +294,16 @@ export function InventoryNotice() {
       {notice?.tone === "success" && <CheckCircle2 size={17} aria-hidden />}
       {notice?.tone !== "success" && <CircleAlert size={17} aria-hidden />}
       <span>{notice?.message}</span>
+      {notice && notice.tone !== "success" && (
+        <button
+          type="button"
+          aria-label="Dismiss message"
+          onClick={() => setNotice(null)}
+          className="-my-1 -mr-2 grid size-8 shrink-0 place-items-center rounded-md hover:bg-muted"
+        >
+          <X size={16} aria-hidden />
+        </button>
+      )}
     </div>
   );
 }

@@ -21,6 +21,27 @@
   --radius: 0.75rem;
 }
 
+/* Light palette. Same tokens, so every component follows the theme. The
+   dashboard banner keeps the dark "secondary" colour in both themes. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --background: #fafafa;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --border: #e4e4e7;
+  --success: #15803d;
+  --warning: #b45309;
+  --destructive: #dc2626;
+  --ring: #52525b;
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --color-primary: var(--primary);

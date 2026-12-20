@@ -40,7 +40,7 @@ export function ImportForm() {
       {state.status === "done" && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
+          className="rounded-xl border border-success/30 bg-success/10 p-4 text-sm"
         >
           <p className="font-semibold">
             Imported {state.properties} properties and {state.customers}{" "}

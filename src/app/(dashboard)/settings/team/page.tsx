@@ -5,6 +5,7 @@ import { brand } from "@/lib/brand";
 import { PageHeader } from "@/components/layout/page-header";
 import { SettingsNav } from "@/components/layout/settings-nav";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { ConfirmActionForm } from "@/components/ui/confirm-dialog";
 import { Feedback } from "@/components/ui/feedback";
 import { control } from "@/features/properties/components/property-ui";
 import {
@@ -122,12 +123,16 @@ export default async function TeamPage({
                 </p>
               </div>
               {admin && member.role === "AGENT" && (
-                <form action={removeAgent}>
-                  <input type="hidden" name="user" value={member.userId} />
-                  <SubmitButton variant="outline" pendingLabel="Removing…">
-                    Remove
-                  </SubmitButton>
-                </form>
+                <ConfirmActionForm
+                  action={removeAgent}
+                  fields={{ user: member.userId }}
+                  triggerLabel="Remove"
+                  title={`Remove ${member.displayName || member.email}?`}
+                  description="They will lose access to your agency’s properties and customers immediately. Records they created stay with the agency."
+                  confirmLabel="Remove agent"
+                  pendingLabel="Removing…"
+                  destructive
+                />
               )}
             </li>
           ))}
@@ -143,16 +148,16 @@ export default async function TeamPage({
                 className="flex flex-wrap items-center justify-between gap-3 py-3"
               >
                 <p className="truncate text-sm">{invitation.email}</p>
-                <form action={revokeInvitation}>
-                  <input
-                    type="hidden"
-                    name="invitation"
-                    value={invitation.id}
-                  />
-                  <SubmitButton variant="outline" pendingLabel="Cancelling…">
-                    Cancel
-                  </SubmitButton>
-                </form>
+                <ConfirmActionForm
+                  action={revokeInvitation}
+                  fields={{ invitation: invitation.id }}
+                  triggerLabel="Cancel"
+                  title="Cancel this invitation?"
+                  description={`${invitation.email} will no longer be able to join with this invitation. You can invite them again later.`}
+                  confirmLabel="Cancel invitation"
+                  pendingLabel="Cancelling…"
+                  destructive
+                />
               </li>
             ))}
           </ul>

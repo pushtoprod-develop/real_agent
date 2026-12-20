@@ -2,6 +2,8 @@ import Link from "next/link";
 import { areaLabel, propertyTypes, transactions } from "../constants";
 import { formatDate, formatPrice } from "../format";
 import type { Property } from "../schema";
+import { SortableTh } from "@/components/ui/sortable-th";
+import type { SortOrder } from "../query";
 import { PropertyActions } from "./property-actions";
 import { panel, PropertyPlaceholder, PropertyStatus } from "./property-ui";
 
@@ -21,10 +23,18 @@ function Title({ property }: { property: Property }) {
   );
 }
 
-export function InventoryResults({ properties }: { properties: Property[] }) {
+export function InventoryResults({
+  properties,
+  sort,
+  onSort,
+}: {
+  properties: Property[];
+  sort: SortOrder;
+  onSort: (sort: SortOrder) => void;
+}) {
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:hidden">
         {properties.map((property) => (
           <article key={property.id} className={`${panel} min-w-0 p-4`}>
             <div className="flex items-start gap-3">
@@ -60,29 +70,52 @@ export function InventoryResults({ properties }: { properties: Property[] }) {
           </article>
         ))}
       </div>
-      <div className={`${panel} hidden overflow-x-auto xl:block`}>
+      <div className={`${panel} hidden overflow-x-clip 2xl:block`}>
         <table className="w-full table-fixed text-left text-sm">
-          <thead className="bg-muted">
+          <caption className="sr-only">
+            Property inventory, {properties.length} shown on this page.
+          </caption>
+          <thead className="sticky top-0 z-10 bg-muted shadow-[0_1px_0_var(--border)]">
             <tr>
-              <th scope="col" className="w-[22%] p-3">
-                Property
-              </th>
-              <th scope="col" className="w-[15%] p-3">
+              <SortableTh
+                label="Property"
+                className="w-[20%]"
+                direction={sort === "title" ? "ascending" : "none"}
+                onSort={() => onSort(sort === "title" ? "newest" : "title")}
+              />
+              <th scope="col" className="w-[13%] p-3">
                 Location
               </th>
-              <th scope="col" className="w-[13%] p-3">
+              <th scope="col" className="w-[12%] p-3">
                 Specifications
               </th>
-              <th scope="col" className="w-[13%] p-3">
-                Price
-              </th>
-              <th scope="col" className="w-[12%] p-3">
+              <SortableTh
+                label="Price"
+                className="w-[12%]"
+                direction={
+                  sort === "price-asc"
+                    ? "ascending"
+                    : sort === "price-desc"
+                      ? "descending"
+                      : "none"
+                }
+                onSort={() =>
+                  onSort(
+                    sort === "price-asc"
+                      ? "price-desc"
+                      : sort === "price-desc"
+                        ? "newest"
+                        : "price-asc",
+                  )
+                }
+              />
+              <th scope="col" className="w-[10%] p-3">
                 Availability
               </th>
               <th scope="col" className="w-[11%] p-3">
                 Updated
               </th>
-              <th scope="col" className="w-[14%] p-3">
+              <th scope="col" className="w-[22%] p-3">
                 Actions
               </th>
             </tr>

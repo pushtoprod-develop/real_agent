@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import { useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { Spinner } from "@/components/ui/loading-indicator";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { WorkspaceContext } from "@/features/workspace/context";
 import { AppSidebar } from "./app-sidebar";
@@ -320,6 +321,7 @@ export function AppShell({
                 >
                   Workspace settings
                 </Link>
+                <ThemeToggle />
                 {live && signOutAction && (
                   <form action={signOutAction}>
                     <SignOutMenuItem />
