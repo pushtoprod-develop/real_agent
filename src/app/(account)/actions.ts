@@ -17,6 +17,11 @@ export async function continueWithGoogle(form: FormData) {
     provider: "google",
     options: {
       redirectTo: new URL("/auth/callback", config.origin).toString(),
+      // Registration must let the person pick a different Google account
+      // instead of silently reusing the one already signed in.
+      ...(route === "/register" && {
+        queryParams: { prompt: "select_account" },
+      }),
     },
   });
   if (error || !data.url) redirect(`${route}?error=google`);

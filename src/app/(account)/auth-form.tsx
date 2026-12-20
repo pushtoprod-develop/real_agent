@@ -45,17 +45,17 @@ export function AuthForm({
                     : "Google sign-in is currently unavailable. Please try again."}
             </p>
           )}
-          {!existingAccount && (
-            <form action={continueWithGoogle} className="mt-6">
-              <input type="hidden" name="mode" value={mode} />
-              <SubmitButton
-                className="w-full"
-                pendingLabel="Redirecting to Google…"
-              >
-                Continue with Google
-              </SubmitButton>
-            </form>
-          )}
+          <form action={continueWithGoogle} className="mt-6">
+            <input type="hidden" name="mode" value={mode} />
+            <SubmitButton
+              className="w-full"
+              pendingLabel="Redirecting to Google…"
+            >
+              {existingAccount
+                ? "Use a different Google account"
+                : "Continue with Google"}
+            </SubmitButton>
+          </form>
         </>
       ) : (
         <p className="mt-4 text-muted-foreground">
