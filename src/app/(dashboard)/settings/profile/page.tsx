@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { control } from "@/features/properties/components/property-ui";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -73,7 +73,7 @@ export default async function ProfilePage({
             maxLength={32}
           />
         </label>
-        <Button type="submit">Save profile</Button>
+        <SubmitButton pendingLabel="Saving profile…">Save profile</SubmitButton>
       </form>
     </section>
   );

@@ -6,10 +6,28 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useEffect } from "react";
+import { useFormStatus } from "react-dom";
+import { Spinner } from "@/components/ui/loading-indicator";
 import { Button } from "@/components/ui/button";
 import { WorkspaceContext } from "@/features/workspace/context";
 import { AppSidebar } from "./app-sidebar";
 import { navigation } from "./navigation";
+
+function SignOutMenuItem() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      role="menuitem"
+      disabled={pending}
+      aria-busy={pending || undefined}
+      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted disabled:cursor-progress"
+    >
+      {pending && <Spinner />}
+      {pending ? "Signing out…" : "Sign out"}
+    </button>
+  );
+}
 
 export function AppShell({
   children,
@@ -304,13 +322,7 @@ export function AppShell({
                 </Link>
                 {live && signOutAction && (
                   <form action={signOutAction}>
-                    <button
-                      type="submit"
-                      role="menuitem"
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"
-                    >
-                      Sign out
-                    </button>
+                    <SignOutMenuItem />
                   </form>
                 )}
               </div>

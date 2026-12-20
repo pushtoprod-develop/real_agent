@@ -4,7 +4,7 @@ import { z } from "zod";
 import { brand } from "@/lib/brand";
 import { PageHeader } from "@/components/layout/page-header";
 import { SettingsNav } from "@/components/layout/settings-nav";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Feedback } from "@/components/ui/feedback";
 import { control } from "@/features/properties/components/property-ui";
 import {
@@ -100,7 +100,9 @@ export default async function TeamPage({
               autoComplete="off"
             />
           </label>
-          <Button type="submit">Send invitation</Button>
+          <SubmitButton pendingLabel="Sending invitation…">
+            Send invitation
+          </SubmitButton>
         </form>
       )}
       <div className="rounded-xl border border-border bg-card p-5">
@@ -122,9 +124,9 @@ export default async function TeamPage({
               {admin && member.role === "AGENT" && (
                 <form action={removeAgent}>
                   <input type="hidden" name="user" value={member.userId} />
-                  <Button type="submit" variant="outline">
+                  <SubmitButton variant="outline" pendingLabel="Removing…">
                     Remove
-                  </Button>
+                  </SubmitButton>
                 </form>
               )}
             </li>
@@ -147,9 +149,9 @@ export default async function TeamPage({
                     name="invitation"
                     value={invitation.id}
                   />
-                  <Button type="submit" variant="outline">
+                  <SubmitButton variant="outline" pendingLabel="Cancelling…">
                     Cancel
-                  </Button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}

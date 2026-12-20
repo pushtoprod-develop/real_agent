@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Brand } from "./brand";
 import { navigation } from "./navigation";
 import { brand } from "@/lib/brand";
+import { LinkStatusIcon } from "@/components/ui/link-status-icon";
 import { cn } from "@/lib/utils";
 
 export function AppSidebar({
@@ -65,7 +66,9 @@ export function AppSidebar({
                 compact && "justify-center px-0",
               )}
             >
-              <Icon size={18} className="shrink-0" aria-hidden />
+              <LinkStatusIcon>
+                <Icon size={18} className="shrink-0" aria-hidden />
+              </LinkStatusIcon>
               <span className={compact ? "sr-only" : ""}>{label}</span>
             </Link>
           );

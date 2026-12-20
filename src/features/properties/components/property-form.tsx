@@ -3,9 +3,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { useForm, useWatch, type RegisterOptions } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { useDraftStorage } from "@/lib/use-draft-storage";
 import {
   areaLabel,
@@ -98,6 +106,8 @@ export function PropertyForm({ property }: { property?: Property }) {
   const router = useRouter();
   const formId = useId();
   const locked = useRef(false);
+  const [status, setStatus] = useState("Saving property…");
+  const [navigating, startNavigation] = useTransition();
   const {
     register,
     control: formControl,
@@ -241,9 +251,12 @@ export function PropertyForm({ property }: { property?: Property }) {
     });
   }
 
+  const busy = isSubmitting || navigating;
+
   const save = handleSubmit(async (input) => {
     if (locked.current) return;
     locked.current = true;
+    setStatus("Saving property details…");
     try {
       const result = property
         ? await propertyRepository.update(property.id, input)
@@ -252,7 +265,13 @@ export function PropertyForm({ property }: { property?: Property }) {
         `${formId}-images`,
       ) as HTMLInputElement | null;
       if (picker?.files?.length && isSupabaseWorkspace()) {
-        for (const file of Array.from(picker.files)) {
+        const files = Array.from(picker.files);
+        for (const [index, file] of files.entries()) {
+          setStatus(
+            files.length > 1
+              ? `Uploading photo ${index + 1} of ${files.length}…`
+              : "Uploading photo…",
+          );
           const compressed = await compressImage(file);
           if (compressed.blob.size > 8 * 1024 * 1024)
             throw new Error(
@@ -278,7 +297,8 @@ export function PropertyForm({ property }: { property?: Property }) {
           : "Property created. Add photos or review the details.",
       );
       clearDraft();
-      router.push(`/properties/${result.id}`);
+      setStatus("Saved. Opening property…");
+      startNavigation(() => router.push(`/properties/${result.id}`));
     } catch (error) {
       locked.current = false;
       setError("root", {
@@ -406,7 +426,7 @@ export function PropertyForm({ property }: { property?: Property }) {
             accept="image/jpeg,image/png,image/webp"
             multiple
             className={control}
-            disabled={!property && isSubmitting}
+            disabled={!property && busy}
           />
           <p className="text-xs text-muted-foreground">
             JPG, PNG or WebP · maximum 8 MB each. Images are private to your
@@ -426,14 +446,14 @@ export function PropertyForm({ property }: { property?: Property }) {
           {errors.root.message}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Saving…" : "Save Property"}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit" loading={busy}>
+          {busy ? "Saving…" : "Save Property"}
         </Button>
         <Button
           type="button"
           variant="outline"
-          disabled={isSubmitting}
+          disabled={busy}
           onClick={() => {
             if (!isDirty || window.confirm("Discard unsaved changes?"))
               router.push(target);
@@ -441,6 +461,11 @@ export function PropertyForm({ property }: { property?: Property }) {
         >
           Cancel
         </Button>
+        {busy && (
+          <div role="status" aria-live="polite">
+            <LoadingIndicator label={status} />
+          </div>
+        )}
       </div>
     </form>
   );

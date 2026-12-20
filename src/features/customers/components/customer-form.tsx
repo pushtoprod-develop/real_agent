@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   useForm,
   useWatch,
@@ -10,6 +10,7 @@ import {
   type RegisterOptions,
 } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { useDraftStorage } from "@/lib/use-draft-storage";
 import { normalise } from "@/lib/normalise";
 import {
@@ -61,6 +62,9 @@ export function CustomerForm({ record }: { record?: CustomerRecord }) {
   const router = useRouter();
   const id = useId();
   const locked = useRef(false);
+  const [submitting, setSubmitting] = useState<"save" | "match" | null>(null);
+  const [status, setStatus] = useState("Saving customer…");
+  const [navigating, startNavigation] = useTransition();
   const [localitySearch, setLocalitySearch] = useState("");
   const inventory = useInventory();
   const {
@@ -123,11 +127,16 @@ export function CustomerForm({ record }: { record?: CustomerRecord }) {
       shouldValidate: true,
     });
 
+  const busy = formState.isSubmitting || navigating;
+
   const save = handleSubmit(async (input, event) => {
     if (locked.current) return;
     locked.current = true;
     const submitter = (event?.nativeEvent as SubmitEvent | undefined)
       ?.submitter;
+    const goToMatches = submitter?.getAttribute("value") === "match";
+    setSubmitting(goToMatches ? "match" : "save");
+    setStatus("Saving customer and requirements…");
     try {
       const saved = record
         ? await customerRepository.update(record.customer.id, input)
@@ -138,13 +147,19 @@ export function CustomerForm({ record }: { record?: CustomerRecord }) {
           : "Customer created. Add requirements or find matching properties.",
       );
       clearDraft();
-      router.push(
-        submitter?.getAttribute("value") === "match"
-          ? matchingUrl(saved.customer.id)
-          : customerUrl(saved.customer.id),
+      setStatus(
+        goToMatches ? "Saved. Finding matches…" : "Saved. Opening customer…",
+      );
+      startNavigation(() =>
+        router.push(
+          goToMatches
+            ? matchingUrl(saved.customer.id)
+            : customerUrl(saved.customer.id),
+        ),
       );
     } catch (error) {
       locked.current = false;
+      setSubmitting(null);
       setError("root", { message: customerError(error) });
     }
   });
@@ -507,24 +522,30 @@ export function CustomerForm({ record }: { record?: CustomerRecord }) {
           {formState.errors.root.message}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           type="submit"
           value="save"
           variant="outline"
-          disabled={formState.isSubmitting}
+          loading={busy && submitting === "save"}
+          disabled={busy}
         >
-          Save Customer
+          {busy && submitting === "save" ? "Saving…" : "Save Customer"}
         </Button>
-        <Button type="submit" value="match" disabled={formState.isSubmitting}>
-          Save &amp; Find Matches
+        <Button
+          type="submit"
+          value="match"
+          loading={busy && submitting === "match"}
+          disabled={busy}
+        >
+          {busy && submitting === "match" ? "Saving…" : "Save & Find Matches"}
         </Button>
         <Button asChild variant="ghost">
           <Link
             href={record ? customerUrl(record.customer.id) : "/customers"}
             onClick={(event) => {
               if (
-                formState.isSubmitting ||
+                busy ||
                 (formState.isDirty &&
                   !window.confirm("Discard unsaved changes?"))
               )
@@ -534,6 +555,11 @@ export function CustomerForm({ record }: { record?: CustomerRecord }) {
             Cancel
           </Link>
         </Button>
+        {busy && (
+          <div role="status" aria-live="polite">
+            <LoadingIndicator label={status} />
+          </div>
+        )}
       </div>
     </form>
   );

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Eye, Pencil } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { LinkStatusIcon } from "@/components/ui/link-status-icon";
 import { ActionGroup } from "@/components/ui/action-group";
 import { propertyRepository } from "../repository";
 import type { Property } from "../schema";
@@ -46,7 +47,9 @@ export function PropertyActions({
           className="border-primary/20 bg-primary/5 px-3 text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Link href={`/properties/${property.id}`}>
-            <Eye size={16} aria-hidden />
+            <LinkStatusIcon size={16}>
+              <Eye size={16} aria-hidden />
+            </LinkStatusIcon>
             View details
           </Link>
         </Button>
@@ -62,7 +65,9 @@ export function PropertyActions({
           }
         >
           <Link href={`/properties/${property.id}/edit`}>
-            <Pencil size={16} aria-hidden />
+            <LinkStatusIcon size={16}>
+              <Pencil size={16} aria-hidden />
+            </LinkStatusIcon>
             {showDetails ? "Edit" : "Edit Property"}
           </Link>
         </Button>
@@ -107,8 +112,12 @@ export function PropertyActions({
                   Cancel
                 </Button>
               </Dialog.Close>
-              <Button type="button" disabled={busy} onClick={confirm}>
-                {verb} property
+              <Button type="button" loading={busy} onClick={confirm}>
+                {busy
+                  ? property.archivedAt
+                    ? "Restoring…"
+                    : "Archiving…"
+                  : `${verb} property`}
               </Button>
             </div>
           </Dialog.Content>
