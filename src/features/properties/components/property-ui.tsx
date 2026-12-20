@@ -202,7 +202,7 @@ export function InventoryError({ error }: { error: unknown }) {
                 </Dialog.Close>
                 <Button
                   type="button"
-                  disabled={resetting}
+                  loading={resetting}
                   onClick={async () => {
                     setResetting(true);
                     try {
@@ -214,7 +214,7 @@ export function InventoryError({ error }: { error: unknown }) {
                     }
                   }}
                 >
-                  Reset inventory
+                  {resetting ? "Resetting…" : "Reset inventory"}
                 </Button>
               </div>
               {failure && (

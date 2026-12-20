@@ -9,6 +9,7 @@ export function PropertyImageManager({ propertyId }: { propertyId: string }) {
     { url: string; alt: string; storagePath: string }[]
   >([]);
   const [message, setMessage] = useState("");
+  const [deleting, setDeleting] = useState<string | null>(null);
   useEffect(() => {
     void getPropertyImages(propertyId).then(setImages);
   }, [propertyId]);
@@ -22,27 +23,39 @@ export function PropertyImageManager({ propertyId }: { propertyId: string }) {
             alt={image.alt}
             loading="lazy"
             decoding="async"
-            className="h-28 w-full rounded-lg object-cover"
+            className={`h-28 w-full rounded-lg object-cover transition-opacity ${deleting === image.storagePath ? "opacity-40" : ""}`}
           />
           <Button
             type="button"
             variant="ghost"
             size="icon"
             aria-label={`Delete ${image.alt}`}
-            title="Delete image"
+            title={
+              deleting === image.storagePath ? "Deleting…" : "Delete image"
+            }
+            loading={deleting === image.storagePath}
+            disabled={deleting !== null}
             className="absolute right-1.5 top-1.5 size-7 rounded-full bg-red-600 p-0 text-white shadow-md hover:bg-red-700 hover:text-white"
             onClick={async () => {
-              const result = await deletePropertyImage(image.storagePath);
-              if (!result.ok) setMessage(result.message);
-              else
-                setImages((current) =>
-                  current.filter(
-                    (item) => item.storagePath !== image.storagePath,
-                  ),
-                );
+              setMessage("");
+              setDeleting(image.storagePath);
+              try {
+                const result = await deletePropertyImage(image.storagePath);
+                if (!result.ok) setMessage(result.message);
+                else
+                  setImages((current) =>
+                    current.filter(
+                      (item) => item.storagePath !== image.storagePath,
+                    ),
+                  );
+              } catch {
+                setMessage("The image could not be deleted. Try again.");
+              } finally {
+                setDeleting(null);
+              }
             }}
           >
-            <Trash2 size={13} aria-hidden />
+            {deleting !== image.storagePath && <Trash2 size={13} aria-hidden />}
           </Button>
         </div>
       ))}

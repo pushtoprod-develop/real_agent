@@ -144,6 +144,15 @@ try {
     throw new Error("Expected the propvia-local Supabase project.");
   }
 
+  // Local-only Google OAuth credentials (git-ignored) for `db:start`.
+  if (operation === "start") {
+    try {
+      process.loadEnvFile(".env.google.local");
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+    }
+  }
+
   const env = { ...process.env, SUPABASE_TELEMETRY_DISABLED: "1" };
   for (const name of Object.keys(env)) {
     if (name.startsWith("SUPABASE_") && name !== "SUPABASE_TELEMETRY_DISABLED")

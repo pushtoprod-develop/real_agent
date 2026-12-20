@@ -27,9 +27,15 @@ export function ImportForm() {
             required
           />
         </label>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" loading={pending}>
           {pending ? "Importing…" : "Import"}
         </Button>
+        {pending && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Uploading and checking your file. Large workbooks can take a minute.
+            Keep this page open.
+          </p>
+        )}
       </form>
       {state.status === "done" && (
         <div

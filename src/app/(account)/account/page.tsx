@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { control } from "@/features/properties/components/property-ui";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { agencySignupAllowed } from "@/lib/brand";
@@ -91,14 +92,16 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
               Your name
               <input className={control} name="adminName" maxLength={120} />
             </label>
-            <Button type="submit">Create agency</Button>
+            <SubmitButton pendingLabel="Creating agency…">
+              Create agency
+            </SubmitButton>
           </form>
         </div>
       )}
       <form action={signOut}>
-        <Button type="submit" variant="outline">
+        <SubmitButton variant="outline" pendingLabel="Signing out…">
           Sign out
-        </Button>
+        </SubmitButton>
       </form>
     </section>
   );

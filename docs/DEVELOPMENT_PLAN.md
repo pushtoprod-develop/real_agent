@@ -192,3 +192,11 @@ Done: `src/lib/brand.ts` (Zod-validated env settings, Realty Workspace defaults,
 Verified: format, lint, typecheck, unit tests, build, `db:test` and regenerated `database.types.ts`.
 
 Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, update DEPLOYMENT.md and ENVIRONMENT_SETUP.md. Phase 2 (onboarding script, release matrix) and later phases are not started.
+
+## Loading-state feedback
+
+- [x] Add a `loading` prop to `Button` (spinner, disabled, `aria-busy`), a `SubmitButton` for server-action forms (`useFormStatus`, pending label, screen-reader announcement) and `LinkStatusIcon` (swaps a link's icon for a spinner while navigation is pending).
+- [x] Property and customer forms now stay busy until the next page has opened, because the redirect runs in a transition. Previously the button reset as soon as the save finished. They show the current step ("Saving…", "Uploading photo 2 of 3…", "Saved. Opening property…"). On the customer form only the clicked button shows the spinner.
+- [x] Apply the same feedback to Google sign-in, create agency, sign out (page and menu), invite, remove and cancel invitation, profile save, Excel import, archive and restore dialogs, demo resets, image delete, sidebar links and property View/Edit links.
+- [x] Unit tests in `tests/unit/loading-states.test.tsx`. Format, lint, typecheck, unit tests and e2e (build included) pass.
+- [ ] Not yet checked by hand in a browser against the signed-in Supabase workspace, and not tested on a throttled network.

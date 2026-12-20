@@ -52,6 +52,7 @@ function Confirm({
   description,
   action,
   actionLabel,
+  pendingLabel = "Working…",
   compact = false,
 }: {
   trigger: string;
@@ -59,6 +60,7 @@ function Confirm({
   description: string;
   action: () => Promise<unknown>;
   actionLabel: string;
+  pendingLabel?: string;
   compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -103,7 +105,7 @@ function Confirm({
             </Dialog.Close>
             <Button
               type="button"
-              disabled={pending}
+              loading={pending}
               onClick={async () => {
                 setPending(true);
                 try {
@@ -116,7 +118,7 @@ function Confirm({
                 }
               }}
             >
-              {actionLabel}
+              {pending ? pendingLabel : actionLabel}
             </Button>
           </div>
         </Dialog.Content>
@@ -183,6 +185,7 @@ export function CustomerActions({
             : `Move ${customer.name} to Archived. Their details and requirements will be retained.`
         }
         actionLabel={`${verb} customer`}
+        pendingLabel={archived ? "Restoring…" : "Archiving…"}
         compact={showView}
         action={async () => {
           if (archived) await customerRepository.restore(customer.id);
@@ -216,6 +219,7 @@ export function CustomerLoadError({ error }: { error: unknown }) {
           title="Reset demo customers?"
           description="This removes the saved customers and requirements in this browser and starts with an empty customer list."
           actionLabel="Reset customers"
+          pendingLabel="Resetting…"
           action={resetDemoCustomers}
         />
       ) : (

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { brand } from "@/lib/brand";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { continueWithGoogle } from "./actions";
 
@@ -48,9 +48,12 @@ export function AuthForm({
           {!existingAccount && (
             <form action={continueWithGoogle} className="mt-6">
               <input type="hidden" name="mode" value={mode} />
-              <Button type="submit" className="w-full">
+              <SubmitButton
+                className="w-full"
+                pendingLabel="Redirecting to Google…"
+              >
                 Continue with Google
-              </Button>
+              </SubmitButton>
             </form>
           )}
         </>
