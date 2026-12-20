@@ -61,7 +61,12 @@ test.each(["login", "register"])(
     }
     expect(signInWithOAuth).toHaveBeenCalledWith({
       provider: "google",
-      options: { redirectTo: "https://app.example.test/auth/callback" },
+      options: {
+        redirectTo: "https://app.example.test/auth/callback",
+        ...(mode === "register" && {
+          queryParams: { prompt: "select_account" },
+        }),
+      },
     });
   },
 );
