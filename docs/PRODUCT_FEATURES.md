@@ -67,7 +67,7 @@ This page is for marketing and pricing. Every item below exists in the product t
 - **Team invitations.** One admin per agency can invite many agents by email, cancel invitations and remove agents. An invited person who already has an account joins the next time they sign in with that email.
 - **A simpler agency flow.** A new user creates an agency in one step, or joins one through an invitation. The old owner role is now the admin.
 - **Full access for every agent.** There are no feature tiers or locked features inside an agency.
-- **Bulk Excel import (admin only).** Upload an `.xlsx` file to add up to 500 properties and 500 customers at a time. A sample workbook with a guide sheet is available to download. Every row is checked first. If any row has a problem, nothing is imported, and the page lists each problem by sheet, row and column. Each upload creates new records, so uploading the same file twice adds the records again.
+- **Bulk Excel import (admin only).** Upload an `.xlsx` file to add up to 500 properties and 500 customers at a time. A sample workbook with a guide sheet is available to download. Every row is checked first. If any row has a problem, nothing is imported, and the page lists each problem by sheet, row and column. Customers are matched by mobile number and properties by title, location, type and BHK. Rows that already exist are skipped and reported, so uploading the same file twice is safe.
 - **Agency name in the workspace.** The sidebar header shows the agency's own name instead of the product name.
 - **Billing removed.** The earlier subscription and billing system is gone from the product.
 
@@ -88,7 +88,6 @@ Do not advertise these. They are planned for later phases and are not built.
 - AI features of any kind.
 - A native mobile app or an installable web app.
 - Built-in billing or payments. This is why pricing is not decided in the product.
-- Detecting duplicate records on import.
 
 ## Notes for the pricing decision
 

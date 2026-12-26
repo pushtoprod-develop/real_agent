@@ -31,13 +31,21 @@ reset role;
 do $$ begin
  if (select count(*) from public.customers where agency_id=current_setting('test.agency_a')::uuid) <> 1 or (select count(*) from public.customer_requirements where agency_id=current_setting('test.agency_a')::uuid) <> 1 then raise exception 'Customer transaction inconsistent'; end if;
 end $$;
--- Bulk import: admins only, new records on every run, all-or-nothing.
+-- Bulk import: admins only, duplicates skipped, all-or-nothing.
 set local role service_role;
-select public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',:'a_aid','[{"title":"Imported one"},{"title":"Imported two"}]','[{"customer":{"name":"Imported buyer"},"requirement":{"city":"Pune"}}]');
-select public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',:'a_aid','[{"title":"Imported one"},{"title":"Imported two"}]','[{"customer":{"name":"Imported buyer"},"requirement":{"city":"Pune"}}]');
-do $$ begin
- if (select count(*) from public.properties where agency_id=current_setting('test.agency_a')::uuid and data->>'title' like 'Imported%') <> 4 then raise exception 'Repeat import must create new records'; end if;
- if (select count(distinct id) from public.properties where agency_id=current_setting('test.agency_a')::uuid and data->>'title' like 'Imported%') <> 4 then raise exception 'Imported records must have distinct ids'; end if;
+select set_config('test.import_rows', '[{"title":"Imported one","city":"Pune","locality":"Baner","transactionType":"SALE","propertyType":"FLAT","bhk":2},{"title":"  imported   TWO ","city":"Pune","locality":"Baner","transactionType":"SALE","propertyType":"FLAT","bhk":3},{"title":"Imported one","city":"Pune","locality":"Baner","transactionType":"SALE","propertyType":"FLAT","bhk":2}]', true);
+select set_config('test.import_customers', '[{"customer":{"name":"Imported buyer","phone":"+919800000001"},"requirement":{"city":"Pune"}},{"customer":{"name":"Same number again","phone":"+919800000001"},"requirement":{"city":"Pune"}}]', true);
+do $$ declare first_run jsonb; second_run jsonb; begin
+ first_run := public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_setting('test.agency_a')::uuid,current_setting('test.import_rows')::jsonb,current_setting('test.import_customers')::jsonb);
+ if first_run <> '{"properties":2,"customers":1,"skippedProperties":1,"skippedCustomers":1}'::jsonb then raise exception 'First import: repeats within a file must be skipped, got %', first_run; end if;
+ second_run := public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_setting('test.agency_a')::uuid,current_setting('test.import_rows')::jsonb,current_setting('test.import_customers')::jsonb);
+ if second_run <> '{"properties":0,"customers":0,"skippedProperties":3,"skippedCustomers":2}'::jsonb then raise exception 'Re-import must skip everything, got %', second_run; end if;
+ if (select count(*) from public.properties where agency_id=current_setting('test.agency_a')::uuid and data->>'title' ilike '%imported%') <> 2 then raise exception 'Re-import must not create records'; end if;
+ if (select count(*) from public.customers where agency_id=current_setting('test.agency_a')::uuid and data->>'phone'='+919800000001') <> 1 then raise exception 'Customer phone must be unique'; end if;
+ -- Direct saves are protected too, including edits that would collide.
+ begin perform public.server_save_customer('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_setting('test.agency_a')::uuid,gen_random_uuid(),'{"name":"Dup","phone":"+919800000001"}','{"city":"Pune"}','create'); raise exception 'Duplicate customer phone accepted'; exception when unique_violation then null; end;
+ -- The same number is fine in another agency.
+ perform public.server_save_customer('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',current_setting('test.agency_b')::uuid,gen_random_uuid(),'{"name":"Other agency","phone":"+919800000001"}','{"city":"Pune"}','create');
  begin perform public.server_import_records('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',current_setting('test.agency_a')::uuid,'[]','[]'); raise exception 'Cross agency import'; exception when insufficient_privilege then null; end;
  begin perform public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_setting('test.agency_a')::uuid,'{}','[]'); raise exception 'Invalid payload accepted'; exception when sqlstate '22023' then null; end;
  begin perform public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_setting('test.agency_a')::uuid,'[{"title":"Rolled back"},"not an object"]','[]'); raise exception 'Bad row accepted'; exception when others then if sqlerrm = 'Bad row accepted' then raise; end if; end;

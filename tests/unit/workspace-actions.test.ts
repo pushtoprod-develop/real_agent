@@ -74,3 +74,29 @@ test("routes shortlist writes through the authenticated database RPC", async () 
   });
   expect(service).not.toHaveBeenCalled();
 });
+
+test("explains duplicate customers and properties instead of a generic failure", async () => {
+  claims.mockResolvedValue({ data: { claims: { sub: "user" } }, error: null });
+  membership.mockResolvedValue({ data: { agency_id: "agency" }, error: null });
+  const serviceRpc = vi.fn().mockResolvedValue({
+    data: null,
+    error: { code: "23505", message: "duplicate key value" },
+  });
+  service.mockReturnValue({ rpc: serviceRpc });
+  const customer = await workspaceAction({
+    type: "customer-archive",
+    id: "11111111-1111-4111-8111-111111111111",
+  });
+  expect(customer).toMatchObject({
+    ok: false,
+    message: expect.stringContaining("mobile number already exists"),
+  });
+  const property = await workspaceAction({
+    type: "property-archive",
+    id: "22222222-2222-4222-8222-222222222222",
+  });
+  expect(property).toMatchObject({
+    ok: false,
+    message: expect.stringContaining("already in your inventory"),
+  });
+});

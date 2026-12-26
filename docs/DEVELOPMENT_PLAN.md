@@ -216,3 +216,11 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [x] Light theme (Light, Dark, Auto in the account menu, saved per browser, Auto by default). A custom brand colour overrides the theme primary in both themes, so a custom brand must read well on dark and light backgrounds.
 - [x] Checked in a browser against demo data at 390, 1280 and 1600px. The 8-column customer table did not fit at 1280px (rows over 200px tall, numbers split mid-word), so tables now appear from 1536px and a 3-column card grid is used below that. The Actions column is wider.
 - [ ] Not checked: the signed-in Supabase views, the remembered-view behaviour in a real browser (unit tested only) and the light theme with a custom brand colour.
+
+## Duplicate prevention
+
+- [x] Customer mobile number is unique per agency (`customers_agency_phone_key`, archived customers included). A property is unique by normalised title, city, locality, society, transaction type, property type and BHK (`properties_agency_listing_key`; price excluded). Migration `20261221090000_prevent_duplicate_records.sql`.
+- [x] Excel import skips existing and repeated rows and reports the counts; invalid rows still reject the whole file. Adding or editing by hand shows a clear message. The demo (localStorage) repositories enforce the same rules (`duplicates.ts`).
+- [x] Unit tests for both repositories, the server action message and the import result, plus SQL tests in `supabase/tests/business_mutations.sql`.
+- [ ] **Production:** the migration stops while duplicates exist, and production holds test data with many (about 8 copies of each of 6 listings and customer numbers repeated up to 4 times in `test_agency`). Remove that data first, then apply the migration. No table changed, so the generated types stay as they are.
+- [ ] Two genuinely different listings with an identical title, location, society, type and BHK cannot both be added; give them distinct titles (for example with the floor or unit number).

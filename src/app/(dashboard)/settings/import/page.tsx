@@ -39,8 +39,9 @@ export default async function ImportPage() {
               </li>
               <li>Replace the example rows with your own data.</li>
               <li>
-                Upload it here. Each row becomes a new record, so importing the
-                same file again creates the same records again.
+                Upload it here. Customers are matched by mobile number and
+                properties by title, location, type and BHK. Rows that already
+                exist are skipped, so uploading the same file again is safe.
               </li>
               <li>
                 If any row has a problem, nothing is imported and every problem

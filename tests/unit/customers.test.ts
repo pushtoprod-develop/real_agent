@@ -99,8 +99,11 @@ test("normalises identity and multiple preferences; rejects invalid contact, bud
 test("writes profiles and requirements together and preserves IDs through updates, archive and restore", async () => {
   const original = await customerRepository.getStatistics();
   const first = await customerRepository.create(example);
-  const duplicate = await customerRepository.create(example);
-  expect(duplicate.customer.id).not.toBe(first.customer.id);
+  const second = await customerRepository.create({
+    ...example,
+    customer: { ...example.customer, phone: "98765 43211" },
+  });
+  expect(second.customer.id).not.toBe(first.customer.id);
   expect(first.requirement).toMatchObject({
     customerId: first.customer.id,
     agencyId: first.customer.agencyId,
@@ -159,9 +162,12 @@ test("rejects inconsistent ownership and failed writes without losing the previo
       throw new DOMException("Full", "QuotaExceededError");
     });
   try {
-    await expect(customerRepository.create(example)).rejects.toMatchObject({
-      code: "storage",
-    });
+    await expect(
+      customerRepository.create({
+        ...example,
+        customer: { ...example.customer, phone: "98765 43299" },
+      }),
+    ).rejects.toMatchObject({ code: "storage" });
     expect(localStorage.getItem(CUSTOMER_KEY)).toBe(saved);
   } finally {
     failure.mockRestore();
@@ -179,5 +185,34 @@ test("rejects inconsistent ownership and failed writes without losing the previo
   await resetDemoCustomers();
   expect(await customerRepository.getStatistics()).toMatchObject({
     active: 0,
+  });
+});
+
+test("one mobile number identifies one customer, including archived ones", async () => {
+  const first = await customerRepository.create(example);
+  // Same number in a different notation is still the same customer.
+  await expect(
+    customerRepository.create({
+      ...example,
+      customer: {
+        ...example.customer,
+        name: "Someone else",
+        phone: "+91 98765-43210",
+      },
+    }),
+  ).rejects.toMatchObject({ code: "conflict" });
+  const other = await customerRepository.create({
+    ...example,
+    customer: { ...example.customer, phone: "9876543212" },
+  });
+  // Editing onto another customer's number is rejected; keeping your own is fine.
+  await expect(
+    customerRepository.update(other.customer.id, example),
+  ).rejects.toMatchObject({ code: "conflict" });
+  await customerRepository.update(first.customer.id, example);
+  // An archived customer still owns the number, so they are restored, not re-added.
+  await customerRepository.archive(first.customer.id);
+  await expect(customerRepository.create(example)).rejects.toMatchObject({
+    code: "conflict",
   });
 });

@@ -1,3 +1,4 @@
+import { duplicatePropertyMessage, propertyKey } from "./duplicates";
 import {
   invokeWorkspace,
   subscribeWorkspace,
@@ -150,6 +151,9 @@ const demoPropertyRepository: PropertyRepository = {
   async create(input) {
     return serialize(() => {
       const fields = validated(input);
+      const key = propertyKey(fields);
+      if (read().some((item) => propertyKey(item) === key))
+        throw new PropertyError("conflict", duplicatePropertyMessage);
       const now = new Date().toISOString();
       const property: Property = {
         ...fields,
@@ -171,6 +175,9 @@ const demoPropertyRepository: PropertyRepository = {
           "conflict",
           "Restore this property before editing it.",
         );
+      const key = propertyKey(fields);
+      if (read().some((item) => item.id !== id && propertyKey(item) === key))
+        throw new PropertyError("conflict", duplicatePropertyMessage);
       return { ...property, ...fields, updatedAt: new Date().toISOString() };
     });
   },

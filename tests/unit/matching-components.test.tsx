@@ -31,11 +31,12 @@ const listing: PropertyInput = {
   propertyType: "FLAT",
   availability: "AVAILABLE",
 };
+let buyers = 0;
 async function buyer(name: string) {
   return customerRepository.create({
     customer: {
       name,
-      phone: "+12025550177",
+      phone: `+1202555017${buyers++ % 10}`,
       status: "NEW",
       internalNotes: "Hidden customer note",
     },

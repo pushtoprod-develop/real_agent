@@ -67,12 +67,34 @@ test("only a real .xlsx file is accepted", async () => {
   expect(mocks.rpc).not.toHaveBeenCalled();
 });
 
-test("the sample imports, and importing it again sends the same rows again", async () => {
+test("the sample imports, and importing it again reports every row as skipped", async () => {
   const file = await buildImportWorkbook();
   const first = await importWorkbook(idle, form(xlsx(file)));
+  // The database reports rows it already holds as skipped, not created.
+  mocks.rpc.mockImplementationOnce(async (_name, args) => ({
+    data: {
+      properties: 0,
+      customers: 0,
+      skippedProperties: args.property_rows.length,
+      skippedCustomers: args.customer_rows.length,
+    },
+    error: null,
+  }));
   const second = await importWorkbook(idle, form(xlsx(file)));
-  expect(first).toEqual({ status: "done", properties: 8, customers: 5 });
-  expect(second).toEqual(first);
+  expect(first).toEqual({
+    status: "done",
+    properties: 8,
+    customers: 5,
+    skippedProperties: 0,
+    skippedCustomers: 0,
+  });
+  expect(second).toEqual({
+    status: "done",
+    properties: 0,
+    customers: 0,
+    skippedProperties: 8,
+    skippedCustomers: 5,
+  });
   expect(mocks.rpc).toHaveBeenCalledTimes(2);
   expect(mocks.rpc).toHaveBeenCalledWith(
     "server_import_records",

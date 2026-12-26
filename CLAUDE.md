@@ -42,7 +42,7 @@ Local database (wrapper around the Supabase CLI in `scripts/local-db.mjs`): `db:
 
 ## Conventions that matter
 
-- Excel import creates new records on every upload (no dedupe, by design) and is all-or-nothing via `server_import_records`; see `docs/IMPORT.md`.
+- No duplicate records: a customer is unique per agency by mobile number (`customers_agency_phone_key`), a property by normalised title + city + locality + society + transaction + type + BHK (`properties_agency_listing_key`, price excluded). Keep `src/features/properties/duplicates.ts` in step with that index. Excel import skips rows that already exist and is otherwise all-or-nothing via `server_import_records`; see `docs/IMPORT.md`.
 - Money: property/customer amounts are whole INR rupees with Indian formatting (lakh/crore).
 - Use fictional data in local; no credentials in the repo (`.env*.local` are local only).
 - Billing was removed; reintroduce it only as a scheduled phase. WhatsApp Business API, AI, native apps and PWA are scheduled for later phases; don't build them early.
