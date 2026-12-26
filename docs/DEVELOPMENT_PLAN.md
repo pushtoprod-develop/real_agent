@@ -229,6 +229,7 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 
 - [x] Invitations need consent. `/account` shows each open invitation with Accept and Decline, several agencies can invite the same address, and nobody is joined automatically. Migration `20261227090000_invitation_consent.sql`.
 - [x] A failed photo upload no longer blocks saving: a retry updates the saved property and skips photos already uploaded. Long file names are shortened to the 160-character limit.
+- [x] Photos are now compressed on Safari (iPhone, iPad) too. Safari cannot write WebP and was sending PNG files of about 4 MB; it now sends JPEG. Not yet checked on a real device.
 - [x] The home page uses the configured tagline, has no demo text, and offers sign-in instead of registration when agency sign-up is closed.
 - [x] Removed the seven `private.backup_*_20261227_*` tables from production.
 - [ ] **Production:** apply the invitation migration, then deploy this build straight after. In between, the old build cannot join invited users (they see the create-agency form).

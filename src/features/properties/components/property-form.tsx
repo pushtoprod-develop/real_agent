@@ -78,7 +78,12 @@ const optionalNumber = (value: string) =>
   value === "" ? undefined : Number(value);
 
 async function compressImage(file: File) {
-  const bitmap = await createImageBitmap(file);
+  // Chrome and Firefox cannot open HEIC, the iPhone photo format.
+  const bitmap = await createImageBitmap(file).catch(() => {
+    throw new Error(
+      `“${file.name}” can’t be opened in this browser. Please choose a JPG or PNG photo instead.`,
+    );
+  });
   const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
@@ -87,13 +92,19 @@ async function compressImage(file: File) {
   if (!context) throw new Error("Your browser cannot process this image.");
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const blob =
-    (await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/webp", 0.8),
-    )) ??
-    (await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.82),
-    ));
+  const encode = (type: string, quality: number) =>
+    new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, type, quality),
+    );
+  let blob = await encode("image/webp", 0.8);
+  // Safari cannot write WebP and returns a large PNG instead of null.
+  if (blob?.type !== "image/webp") {
+    // JPEG has no transparency; without this, clear areas turn black.
+    context.globalCompositeOperation = "destination-over";
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    blob = await encode("image/jpeg", 0.82);
+  }
   if (!blob) throw new Error("The image could not be compressed.");
   const webp = blob.type === "image/webp";
   return {
@@ -286,9 +297,10 @@ export function PropertyForm({ property }: { property?: Property }) {
               : "Uploading photo…",
           );
           const compressed = await compressImage(file);
-          if (compressed.blob.size > 8 * 1024 * 1024)
+          // Base64 adds a third, and the host rejects requests over 6 MB.
+          if (compressed.blob.size > 4 * 1024 * 1024)
             throw new Error(
-              "An image is still larger than 8 MB after compression.",
+              "An image is still larger than 4 MB after compression.",
             );
           const data = await compressed.blob.arrayBuffer();
           const bytes = new Uint8Array(data);

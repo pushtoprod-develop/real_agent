@@ -18,6 +18,7 @@ vi.mock("@/features/workspace/client", async (original) => ({
 }));
 vi.mock("@/features/properties/actions", () => ({
   uploadPropertyImage: mocks.upload,
+  getPropertyImages: async () => [],
 }));
 vi.mock("@/features/properties/repository", async (original) => ({
   ...(await original<typeof import("@/features/properties/repository")>()),
@@ -39,6 +40,7 @@ beforeEach(() => {
   }));
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     drawImage() {},
+    fillRect() {},
   } as never);
   vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((done) =>
     done({
@@ -89,4 +91,52 @@ test("retrying after a failed photo updates the saved property and skips finishe
     "two.webp",
     "two.webp",
   ]);
+});
+
+test("sends a JPEG when the browser returns a PNG instead of WebP, as Safari does", async () => {
+  vi.mocked(HTMLCanvasElement.prototype.toBlob).mockImplementation(
+    (done, type) =>
+      done({
+        size: 3,
+        type: type === "image/jpeg" ? "image/jpeg" : "image/png",
+        arrayBuffer: async () => new ArrayBuffer(3),
+      } as Blob),
+  );
+  mocks.upload.mockResolvedValue({ ok: true });
+  const user = userEvent.setup();
+  const { container } = render(<PropertyForm property={saved} />);
+  await user.upload(
+    container.querySelector<HTMLInputElement>('input[type="file"]')!,
+    new File(["a"], "one.png", { type: "image/png" }),
+  );
+  await user.click(screen.getByRole("button", { name: "Save Property" }));
+  await waitFor(() => expect(mocks.upload).toHaveBeenCalledTimes(1));
+  expect(HTMLCanvasElement.prototype.toBlob).toHaveBeenLastCalledWith(
+    expect.any(Function),
+    "image/jpeg",
+    0.82,
+  );
+  expect(mocks.upload).toHaveBeenCalledWith(
+    expect.objectContaining({
+      contentType: "image/jpeg",
+      fileName: "one.jpg",
+    }),
+  );
+});
+
+test("names the photo and suggests JPG or PNG when the browser cannot open it", async () => {
+  vi.stubGlobal("createImageBitmap", async () => {
+    throw new Error("The source image could not be decoded.");
+  });
+  const user = userEvent.setup();
+  const { container } = render(<PropertyForm property={saved} />);
+  await user.upload(
+    container.querySelector<HTMLInputElement>('input[type="file"]')!,
+    new File(["a"], "IMG_1.png", { type: "image/png" }),
+  );
+  await user.click(screen.getByRole("button", { name: "Save Property" }));
+  expect(
+    await screen.findByText(/IMG_1\.png.*Please choose a JPG or PNG/),
+  ).toBeTruthy();
+  expect(mocks.upload).not.toHaveBeenCalled();
 });
