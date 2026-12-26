@@ -235,3 +235,9 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [ ] **Production:** turn off the Supabase Email provider. Checked on the local stack: invitations still work, and email sign-up and password sign-in are refused.
 - [x] **Production:** removed two empty agencies and closed agency sign-up in the database (`agency_signup_open = false`), because this installation serves one client.
 - [ ] **Production:** set `ALLOW_AGENCY_SIGNUP=false` on the host and redeploy, and confirm the remaining agency's name and admin with the client.
+
+## Invited user sent back to /account (2026-12-27)
+
+- [x] After accepting an invitation, "Open workspace" returned to `/account` until the page was reloaded. The browser reused workspace pages preloaded before joining, whose layout redirects non-members. Accepting an invitation and creating an agency now clear those pages, and `/account` hides the settings links until the user is a member. Reproduced and verified on a production build against the local stack with an emulated Android phone.
+- [x] **Production:** the invitation migration is applied, the Email provider is off and `ALLOW_AGENCY_SIGNUP=false` is set.
+- [ ] **Production:** the Supabase **Invite user** email template still uses the default link instead of `supabase/templates/invite.html`.

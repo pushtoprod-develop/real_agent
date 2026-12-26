@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -40,6 +41,14 @@ export async function continueWithGoogle(form: FormData) {
   redirect(data.url);
 }
 
+// Before joining, the browser may have preloaded workspace pages whose layout
+// redirects non-members to /account. Drop them, or the new member keeps being
+// sent back there.
+function openWorkspace(path: string): never {
+  revalidatePath("/", "layout");
+  redirect(path);
+}
+
 export async function createAgency(form: FormData) {
   if (!agencySignupAllowed()) redirect("/account?error=closed");
   const parsed = z
@@ -60,7 +69,7 @@ export async function createAgency(form: FormData) {
     admin_display_name: parsed.data.adminName,
   });
   if (result.error) redirect("/account?error=agency");
-  redirect("/dashboard?onboarding=1");
+  openWorkspace("/dashboard?onboarding=1");
 }
 
 // The database checks that the invitation is open and addressed to the caller's
@@ -80,7 +89,7 @@ async function answerInvitation(
 
 export async function acceptInvitation(form: FormData) {
   await answerInvitation(form, "accept_agency_invitation");
-  redirect("/dashboard");
+  openWorkspace("/dashboard");
 }
 
 export async function declineInvitation(form: FormData) {
