@@ -257,3 +257,9 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 
 - [x] The property page shows photos in one carousel on mobile and desktop: swipe, previous/next buttons, arrow keys, thumbnails and a photo counter. Whole photos are shown instead of cropped ones.
 - [ ] Not checked with real uploaded photos in the signed-in Supabase workspace.
+
+## Data export removed (2026-12-27)
+
+- [x] Removed the admin JSON export: the `/api/export` route, its link on `/account` and its unit tests. Earlier export items in this plan no longer apply. The smoke check now tests anonymous access to `/api/import/template` instead.
+- [x] The database is unchanged, so no migration is needed. `security_events` keeps its past `EXPORT` entries.
+- [ ] The app no longer offers a copy of an agency's data, so the backup restore test above is the only recovery route.

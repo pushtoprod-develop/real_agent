@@ -14,7 +14,7 @@ This page is for marketing and pricing. Every item below exists in the product t
 | WhatsApp sharing         | A ready-to-send message for shortlisted properties, with owner details left out                 |
 | Team                     | The admin invites agents by email, and every agent gets every feature                           |
 | Bulk Excel import        | Upload a spreadsheet to add many properties and customers at once, with a downloadable template |
-| Dashboard and data       | A live overview, and a full export of the agency's data                                         |
+| Dashboard                | A live overview of inventory, customers and matches                                             |
 | Security and data safety | Each agency sees only its own data, with sign-in through Google                                 |
 
 ## Core features
@@ -59,7 +59,7 @@ This page is for marketing and pricing. Every item below exists in the product t
 - Anyone who signs in without an agency can create one and becomes its admin.
 - The admin invites several agents by email from **Settings → Team**. The invitation email comes from Supabase, and the invited person joins the agency as an agent.
 - The admin can cancel an invitation or remove an agent.
-- Every agent can use every feature. Only the admin manages the team, imports data and exports data.
+- Every agent can use every feature. Only the admin manages the team and imports data.
 - The workspace shows the agency's own name.
 
 ## New in this release
@@ -94,6 +94,6 @@ Do not advertise these. They are planned for later phases and are not built.
 The product has no plan limits, so pricing is open. These are product facts that affect the choice:
 
 - Access is per agency and not per feature. Every agent gets everything, so the natural unit to price is the **number of agents** or the **number of listings**. Either would need a limit added to the product, because none exists today.
-- Team management, import and export belong to the admin role only, so these are not per-agent features.
+- Team management and import belong to the admin role only, so these are not per-agent features.
 - There is no free trial or usage limit in the product.
 - Billing would have to be built as a new phase before any paid plan can be charged. The system that was removed is not coming back as it was.

@@ -45,4 +45,4 @@ Use the authenticated workspace for customer and listing data. See [matching rul
 
 ## Agencies and team
 
-A signed-in user without an agency creates one and becomes its admin. The admin invites agents by email from **Settings → Team**. Supabase Auth sends the invitation, and the invited address joins the agency as an agent on sign-in. Every agent has access to all workspace features. Only the admin invites and removes agents or downloads the agency export.
+A signed-in user without an agency creates one and becomes its admin. The admin invites agents by email from **Settings → Team**. Supabase Auth sends the invitation, and the invited address joins the agency as an agent on sign-in. Every agent has access to all workspace features. Only the admin invites and removes agents or imports data.

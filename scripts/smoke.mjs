@@ -11,7 +11,7 @@ for (const [path, status, marker] of [
   ["/", 200, "A workspace built for real estate agents."],
   ["/login", 200, "Continue with Google"],
   ["/register", 200, "Continue with Google"],
-  ["/api/export", 401, null],
+  ["/api/import/template", 401, null],
 ]) {
   const response = await fetch(new URL(path, origin), {
     redirect: "manual",

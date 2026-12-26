@@ -33,6 +33,6 @@ Locality preferences use case and whitespace normalisation and BHK preferences u
 
 ## Security events
 
-`security_events` records who started a data export, import or invitation, for which agency and when. It never holds customer data. A row means the attempt was allowed, not that it finished. Server code calls `record_security_event(actor, agency, event_action)` with the server key before the action. The function requires an agency admin, limits each agency per hour (5 exports, 20 imports, 20 invitations) and raises `PT429` over the limit. The action stops if the event cannot be recorded. Clients cannot read or write the table, and the server key can only read it directly.
+`security_events` records who started an import or invitation, for which agency and when. It never holds customer data. A row means the attempt was allowed, not that it finished. Server code calls `record_security_event(actor, agency, event_action)` with the server key before the action. The function requires an agency admin, limits each agency per hour (20 imports, 20 invitations) and raises `PT429` over the limit. The action stops if the event cannot be recorded. Clients cannot read or write the table, and the server key can only read it directly. The function and table still accept `EXPORT` because the log holds entries from the removed data export; no code records it now.
 
 Customer data is not hashed, because agents must read and call the numbers. Supabase encrypts the hosted database at rest. Encrypt individual fields before storing identity or bank details.
