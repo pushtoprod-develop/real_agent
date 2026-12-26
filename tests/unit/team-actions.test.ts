@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
   claims: vi.fn(),
   rpc: vi.fn(),
   invite: vi.fn(),
+  access: vi.fn(),
+  record: vi.fn(),
   redirect: vi.fn((path: string) => {
     throw new Error(`redirect:${path}`);
   }),
@@ -18,8 +20,10 @@ vi.mock("@/lib/supabase/server", () => ({
     rpc: mocks.rpc,
   }),
 }));
+vi.mock("@/features/import/access", () => ({ adminContext: mocks.access }));
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
+    rpc: mocks.record,
     auth: { admin: { inviteUserByEmail: mocks.invite } },
   }),
 }));
@@ -41,6 +45,8 @@ beforeEach(() => {
   });
   mocks.rpc.mockResolvedValue({ data: invitation, error: null });
   mocks.invite.mockResolvedValue({ error: null });
+  mocks.access.mockResolvedValue({ ok: true, actor: "user", agency: "agency" });
+  mocks.record.mockResolvedValue({ data: null, error: null });
 });
 
 test("invalid addresses never reach the database or email service", async () => {
@@ -99,3 +105,32 @@ test("agent removal validates the target and reports failures", async () => {
     "redirect:/settings/team?error=remove",
   );
 });
+
+test("non-admins are refused before anything is logged", async () => {
+  mocks.access.mockResolvedValue({ ok: false, status: 403 });
+  await expect(
+    inviteAgent(form({ email: "agent@example.test" })),
+  ).rejects.toThrow("redirect:/settings/team?error=forbidden");
+  expect(mocks.record).not.toHaveBeenCalled();
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["PT429", "limit"],
+  ["XX000", "invite"],
+])(
+  "no invitation or email is created when logging fails with %s",
+  async (code, error) => {
+    mocks.record.mockResolvedValue({ data: null, error: { code } });
+    await expect(
+      inviteAgent(form({ email: "agent@example.test" })),
+    ).rejects.toThrow(`redirect:/settings/team?error=${error}`);
+    expect(mocks.record).toHaveBeenCalledWith("record_security_event", {
+      actor: "user",
+      agency: "agency",
+      event_action: "INVITE",
+    });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(mocks.invite).not.toHaveBeenCalled();
+  },
+);

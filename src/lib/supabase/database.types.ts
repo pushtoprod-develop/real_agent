@@ -326,6 +326,38 @@ export type Database = {
           },
         ];
       };
+      security_events: {
+        Row: {
+          action: string;
+          actor: string | null;
+          agency_id: string;
+          created_at: string;
+          id: string;
+        };
+        Insert: {
+          action: string;
+          actor?: string | null;
+          agency_id: string;
+          created_at?: string;
+          id?: string;
+        };
+        Update: {
+          action?: string;
+          actor?: string | null;
+          agency_id?: string;
+          created_at?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "security_events_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shortlists: {
         Row: {
           agency_id: string;
@@ -398,6 +430,10 @@ export type Database = {
           target_customer: string;
           target_property?: string;
         };
+        Returns: undefined;
+      };
+      record_security_event: {
+        Args: { actor: string; agency: string; event_action: string };
         Returns: undefined;
       };
       remove_agent: { Args: { target_user: string }; Returns: undefined };

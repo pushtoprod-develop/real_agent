@@ -28,6 +28,7 @@ jobs:
           version: "2.117.0"
       - run: npm run db:start
       - run: npm run db:test
+      - run: npm run db:test:isolation
       - run: npm run db:types && git diff --exit-code -- src/lib/supabase/database.types.ts
       - run: npm run db:seed:local
       - run: npm run format:check

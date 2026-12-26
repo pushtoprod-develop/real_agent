@@ -30,3 +30,9 @@ Archive and restore update `archived_at` and `updated_at`. Availability remains 
 Customer identity has its own immutable UUID and agency reference. Requirements have independent UUIDs and composite agency/customer ownership. The prototype supports one active requirement in the UI and stores requirements as an independent collection. A future partial unique index on agency and customer for active requirements can enforce that invariant. Keep requirements when customers are archived and exclude archived customers from matching until restored.
 
 Locality preferences use case and whitespace normalisation and BHK preferences use unique integers. Store optional minimum and required maximum budgets as positive integer rupees. Use `minimum_land_area_sqft` for plots and `minimum_carpet_area_sqft` for buildings.
+
+## Security events
+
+`security_events` records who started a data export, import or invitation, for which agency and when. It never holds customer data. A row means the attempt was allowed, not that it finished. Server code calls `record_security_event(actor, agency, event_action)` with the server key before the action. The function requires an agency admin, limits each agency per hour (5 exports, 20 imports, 20 invitations) and raises `PT429` over the limit. The action stops if the event cannot be recorded. Clients cannot read or write the table, and the server key can only read it directly.
+
+Customer data is not hashed, because agents must read and call the numbers. Supabase encrypts the hosted database at rest. Encrypt individual fields before storing identity or bank details.

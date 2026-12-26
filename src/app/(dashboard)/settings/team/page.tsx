@@ -38,6 +38,8 @@ const errors: Record<string, string> = {
   member: "This person already belongs to an agency.",
   send: "The invitation email could not be sent. Please try again.",
   forbidden: "Only agency admins can manage the team.",
+  limit:
+    "Your agency has reached the hourly invitation limit. Please try again in an hour.",
   remove: "The agent could not be removed.",
   invite: "The change could not be saved. Please try again.",
 };

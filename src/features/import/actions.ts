@@ -2,6 +2,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import readExcelFile from "read-excel-file/node";
+import { recordSecurityEvent } from "@/lib/supabase/security-events";
 import { adminContext } from "./access";
 import { parseImport, type ImportIssue, type SheetData } from "./parse";
 
@@ -72,6 +73,21 @@ export async function importWorkbook(
   const service = createClient(access.config.url, secret, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const recorded = await recordSecurityEvent(service, {
+    actor: access.actor,
+    agency: access.agency,
+    action: "IMPORT",
+  });
+  if (recorded === "limit")
+    return failure(
+      "Your agency has reached the hourly import limit, so nothing was imported. Please try again in an hour.",
+    );
+  if (recorded === "forbidden")
+    return failure("Only agency admins can import data.");
+  if (recorded !== "recorded")
+    return failure(
+      "The import could not be saved, so nothing was imported. Please try again.",
+    );
   const { data, error } = await service.rpc("server_import_records", {
     actor: access.actor,
     agency: access.agency,
