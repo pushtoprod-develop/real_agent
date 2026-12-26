@@ -107,6 +107,9 @@ export function PropertyForm({ property }: { property?: Property }) {
   const router = useRouter();
   const formId = useId();
   const locked = useRef(false);
+  // Survive a failed save so that a retry continues instead of starting over.
+  const created = useRef<Property | null>(null);
+  const uploaded = useRef(new WeakSet<File>());
   const [discardOpen, setDiscardOpen] = useState(false);
   const [status, setStatus] = useState("Saving property…");
   const [navigating, startNavigation] = useTransition();
@@ -265,15 +268,18 @@ export function PropertyForm({ property }: { property?: Property }) {
     locked.current = true;
     setStatus("Saving property details…");
     try {
-      const result = property
-        ? await propertyRepository.update(property.id, input)
+      const existingId = property?.id ?? created.current?.id;
+      const result = existingId
+        ? await propertyRepository.update(existingId, input)
         : await propertyRepository.create(input);
+      if (!property) created.current = result;
       const picker = document.getElementById(
         `${formId}-images`,
       ) as HTMLInputElement | null;
       if (picker?.files?.length && isSupabaseWorkspace()) {
         const files = Array.from(picker.files);
         for (const [index, file] of files.entries()) {
+          if (uploaded.current.has(file)) continue;
           setStatus(
             files.length > 1
               ? `Uploading photo ${index + 1} of ${files.length}…`
@@ -296,6 +302,7 @@ export function PropertyForm({ property }: { property?: Property }) {
             data: btoa(binary),
           });
           if (!upload.ok) throw new Error(upload.message);
+          uploaded.current.add(file);
         }
       }
       notifyInventory(
@@ -309,8 +316,9 @@ export function PropertyForm({ property }: { property?: Property }) {
     } catch (error) {
       locked.current = false;
       setError("root", {
-        message:
-          error instanceof Error ? error.message : propertyErrorMessage(error),
+        message: `${created.current ? "The property was saved, but the last step failed. Save again to retry. " : ""}${
+          error instanceof Error ? error.message : propertyErrorMessage(error)
+        }`,
       });
     }
   });

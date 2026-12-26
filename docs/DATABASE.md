@@ -2,18 +2,18 @@
 
 The following schema is planned for Supabase integration. Phase 1 reads TypeScript fixtures.
 
-| Table                       | Relationships and constraints                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------------- |
-| agencies                    | UUID primary key and unique slug                                                                        |
-| profiles                    | Auth user as primary key                                                                                |
-| agency_members              | Agency and user foreign keys, one agency per user, admin or agent role                                  |
-| agency_invitations          | Agency reference, normalised email, one pending invitation per address, accepted or revoked status      |
-| properties                  | Agency and creator references, positive integer INR, validated type and availability, archive timestamp |
-| property_images             | Composite agency and property reference, storage path and display order                                 |
-| customers                   | Agency and creator references, validated status, archive timestamp                                      |
-| customer_requirements       | Composite agency and customer reference, validated transaction, positive maximum and valid budget range |
-| requirement_localities      | Composite agency and requirement reference, unique normalised locality per requirement                  |
-| requirement_bhk_preferences | Composite agency and requirement reference, unique positive BHK per requirement                         |
+| Table                       | Relationships and constraints                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| agencies                    | UUID primary key and unique slug                                                                                        |
+| profiles                    | Auth user as primary key                                                                                                |
+| agency_members              | Agency and user foreign keys, one agency per user, admin or agent role                                                  |
+| agency_invitations          | Agency reference, normalised email, one pending invitation per agency and address, accepted, revoked or declined status |
+| properties                  | Agency and creator references, positive integer INR, validated type and availability, archive timestamp                 |
+| property_images             | Composite agency and property reference, storage path and display order                                                 |
+| customers                   | Agency and creator references, validated status, archive timestamp                                                      |
+| customer_requirements       | Composite agency and customer reference, validated transaction, positive maximum and valid budget range                 |
+| requirement_localities      | Composite agency and requirement reference, unique normalised locality per requirement                                  |
+| requirement_bhk_preferences | Composite agency and requirement reference, unique positive BHK per requirement                                         |
 
 Use UUIDs, UTC timestamps and composite references to preserve agency consistency. Index membership lookups, agency-scoped inventory eligibility filters, active customer lists and foreign keys. Derive match scores when requested.
 

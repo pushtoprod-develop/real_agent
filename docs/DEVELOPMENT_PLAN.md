@@ -224,3 +224,14 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [x] Unit tests for both repositories, the server action message and the import result, plus SQL tests in `supabase/tests/business_mutations.sql`.
 - [ ] **Production:** the migration stops while duplicates exist, and production holds test data with many (about 8 copies of each of 6 listings and customer numbers repeated up to 4 times in `test_agency`). Remove that data first, then apply the migration. No table changed, so the generated types stay as they are.
 - [ ] Two genuinely different listings with an identical title, location, society, type and BHK cannot both be added; give them distinct titles (for example with the floor or unit number).
+
+## Pre-delivery security fixes (2026-12-27)
+
+- [x] Invitations need consent. `/account` shows each open invitation with Accept and Decline, several agencies can invite the same address, and nobody is joined automatically. Migration `20261227090000_invitation_consent.sql`.
+- [x] A failed photo upload no longer blocks saving: a retry updates the saved property and skips photos already uploaded. Long file names are shortened to the 160-character limit.
+- [x] The home page uses the configured tagline, has no demo text, and offers sign-in instead of registration when agency sign-up is closed.
+- [x] Removed the seven `private.backup_*_20261227_*` tables from production.
+- [ ] **Production:** apply the invitation migration, then deploy this build straight after. In between, the old build cannot join invited users (they see the create-agency form).
+- [ ] **Production:** turn off the Supabase Email provider. Checked on the local stack: invitations still work, and email sign-up and password sign-in are refused.
+- [x] **Production:** removed two empty agencies and closed agency sign-up in the database (`agency_signup_open = false`), because this installation serves one client.
+- [ ] **Production:** set `ALLOW_AGENCY_SIGNUP=false` on the host and redeploy, and confirm the remaining agency's name and admin with the client.

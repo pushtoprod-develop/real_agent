@@ -377,13 +377,21 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      accept_agency_invitation: { Args: never; Returns: string };
+      accept_agency_invitation: {
+        Args: { target_invitation: string };
+        Returns: string;
+      };
       create_agency: {
         Args: { admin_display_name?: string; agency_name: string };
         Returns: string;
       };
+      decline_agency_invitation: {
+        Args: { target_invitation: string };
+        Returns: undefined;
+      };
       invite_agent: { Args: { invitee_email: string }; Returns: string };
       list_agency_team: { Args: never; Returns: Json };
+      list_my_invitations: { Args: never; Returns: Json };
       mutate_shortlist: {
         Args: {
           operation?: string;
