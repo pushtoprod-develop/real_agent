@@ -7,7 +7,11 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const input = z.object({
   propertyId: z.uuid(),
-  fileName: z.string().min(1).max(180),
+  // Stored as the image description, which the database limits to 160.
+  fileName: z
+    .string()
+    .min(1)
+    .transform((name) => Array.from(name).slice(0, 160).join("")),
   contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
   bytes: z
     .number()
@@ -76,7 +80,7 @@ export async function uploadPropertyImage(raw: unknown) {
     await service.storage.from("property-images").remove([path]);
     return {
       ok: false as const,
-      message: `The image metadata could not be saved (${saved.error.code ?? "database error"}). ${saved.error.message}`,
+      message: "The image could not be saved. Please try again.",
     };
   }
   return { ok: true as const, image: saved.data };

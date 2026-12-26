@@ -36,9 +36,7 @@ export async function inviteAgent(form: FormData) {
           ? "forbidden"
           : message === "already_member"
             ? "member"
-            : message === "invited_elsewhere"
-              ? "elsewhere"
-              : "invite"
+            : "invite"
       }`,
     );
   }

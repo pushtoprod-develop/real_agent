@@ -36,7 +36,6 @@ const roster = z.object({
 const errors: Record<string, string> = {
   email: "Enter a valid email address.",
   member: "This person already belongs to an agency.",
-  elsewhere: "This email address has a pending invitation from another agency.",
   send: "The invitation email could not be sent. Please try again.",
   forbidden: "Only agency admins can manage the team.",
   remove: "The agent could not be removed.",
@@ -66,7 +65,7 @@ export default async function TeamPage({
   const failure = typeof params.error === "string" ? params.error : undefined;
   const notice = params.invited
     ? params.invited === "existing"
-      ? `This person already has a ${brand.name} account. They will join your agency the next time they sign in with this email.`
+      ? `This person already has a ${brand.name} account. Ask them to sign in with this email and accept your invitation.`
       : notices.invited
     : params.revoked
       ? notices.revoked

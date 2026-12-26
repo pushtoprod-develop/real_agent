@@ -8,6 +8,7 @@ declare
   actor uuid;
   admin_id uuid;
   agency uuid;
+  invitation uuid;
   property_id uuid := gen_random_uuid();
   customer_id uuid := gen_random_uuid();
   stamp text := to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
@@ -52,8 +53,8 @@ begin
       from public.agency_members m join auth.users u on u.id = m.user_id
       where u.email = 'admin@propvia.example';
       insert into public.agency_invitations (agency_id, email, invited_by)
-      values (agency, email_address, admin_id);
-      perform public.accept_agency_invitation();
+      values (agency, email_address, admin_id) returning id into invitation;
+      perform public.accept_agency_invitation(invitation);
     end if;
   end loop;
 end $$;

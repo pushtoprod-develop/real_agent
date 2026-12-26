@@ -5,6 +5,7 @@ test("keeps the public entry point responsive and protects workspace routes", as
 }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByText(/fictional/i)).toHaveCount(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

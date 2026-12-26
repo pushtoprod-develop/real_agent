@@ -63,6 +63,31 @@ export async function createAgency(form: FormData) {
   redirect("/dashboard?onboarding=1");
 }
 
+// The database checks that the invitation is open and addressed to the caller's
+// verified email.
+async function answerInvitation(
+  form: FormData,
+  rpc: "accept_agency_invitation" | "decline_agency_invitation",
+) {
+  const id = z.uuid().safeParse(form.get("invitation"));
+  if (!id.success) redirect("/account?error=invitation");
+  const client = await createSupabaseServerClient();
+  const { data, error } = await client.auth.getClaims();
+  if (error || !data?.claims?.sub) redirect("/login");
+  const result = await client.rpc(rpc, { target_invitation: id.data });
+  if (result.error) redirect("/account?error=invitation");
+}
+
+export async function acceptInvitation(form: FormData) {
+  await answerInvitation(form, "accept_agency_invitation");
+  redirect("/dashboard");
+}
+
+export async function declineInvitation(form: FormData) {
+  await answerInvitation(form, "decline_agency_invitation");
+  redirect("/account");
+}
+
 export async function signOut() {
   const client = await createSupabaseServerClient();
   await client.auth.signOut();

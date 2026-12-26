@@ -14,6 +14,6 @@ Keep production credentials and dashboard access restricted. Local seed credenti
 ## Auth and Storage
 
 - Create one Google OAuth Web client per environment. Register `http://127.0.0.1:54321/auth/v1/callback` for local development and `https://<project-ref>.supabase.co/auth/v1/callback` for production. Store the hosted client credentials in the production project's Google provider settings.
-- Set the production Auth Site URL to `APP_URL` and allow the exact `/auth/callback` URL. Enable Google. Keep the Email provider enabled for agent invitations with public email sign-up disabled. Replace the **Invite user** email template with the content of `supabase/templates/invite.html` and configure SMTP.
+- Set the production Auth Site URL to `APP_URL` and allow the exact `/auth/callback` URL. Enable Google. Turn the Email provider **off**: invitations are sent by the server and still work, while public email sign-up and password sign-in are refused. This stops someone pre-registering an invited address with their own password. Leave "Allow new users to sign up" on, because Google sign-in needs it. Replace the **Invite user** email template with the content of `supabase/templates/invite.html` and configure SMTP.
 - Apply the versioned policies and the private `property-images` bucket with the migrations. Preserve agency-prefixed object paths and short-lived signed URLs. Check uploads, signed URL reads and denied cross-agency requests before release.
 - Configure hosted Auth limits and plan a shared rate limiter for sign-in and invitation endpoints.
