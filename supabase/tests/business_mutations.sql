@@ -57,4 +57,52 @@ do $$ begin
  begin perform public.server_import_records('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_setting('test.agency_a')::uuid,'[]','[]'); raise exception 'Authenticated user called import'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
+
+-- Another agency's admin and a user without an agency see none of agency A's
+-- customer data and cannot write it.
+insert into auth.users(id,email,email_confirmed_at) values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','outsider@example.test',now()),('ffffffff-ffff-4fff-8fff-ffffffffffff','agent@example.test',now());
+insert into public.agency_members(agency_id,user_id,role) values (:'a_aid','ffffffff-ffff-4fff-8fff-ffffffffffff','AGENT');
+insert into public.shortlists(customer_id,property_id,agency_id,created_by) values ('22222222-2222-4222-8222-222222222222','11111111-1111-4111-8111-111111111111',:'a_aid','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+set local role authenticated;
+do $$ declare viewer text; a uuid := current_setting('test.agency_a')::uuid; begin
+ -- Positive control: agency A's own agent does see the rows.
+ perform set_config('request.jwt.claim.sub','ffffffff-ffff-4fff-8fff-ffffffffffff',true);
+ if not exists(select 1 from public.customers where agency_id=a) or not exists(select 1 from public.customer_requirements where agency_id=a) or not exists(select 1 from public.shortlists where agency_id=a) then raise exception 'Member cannot read own agency'; end if;
+ foreach viewer in array array['bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'] loop
+  perform set_config('request.jwt.claim.sub',viewer,true);
+  if exists(select 1 from public.customers where agency_id=a) then raise exception 'Cross agency customer read by %', viewer; end if;
+  if exists(select 1 from public.customer_requirements where agency_id=a) then raise exception 'Cross agency requirement read by %', viewer; end if;
+  if exists(select 1 from public.shortlists where agency_id=a) then raise exception 'Cross agency shortlist read by %', viewer; end if;
+  begin update public.customers set data='{}'; raise exception 'Direct customer update allowed'; exception when insufficient_privilege then null; end;
+  begin delete from public.customers; raise exception 'Direct customer delete allowed'; exception when insufficient_privilege then null; end;
+ end loop;
+ if exists(select 1 from public.customers) then raise exception 'User without an agency read customers'; end if;
+ -- Clients can neither read nor write the security log.
+ begin perform 1 from public.security_events; raise exception 'Client read security log'; exception when insufficient_privilege then null; end;
+ begin perform public.record_security_event('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',a,'EXPORT'); raise exception 'Client recorded event'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+-- Security events: agency admins only, limited per agency and action per hour.
+set local role service_role;
+do $$ declare a uuid := current_setting('test.agency_a')::uuid; b uuid := current_setting('test.agency_b')::uuid; admin_a uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'; begin
+ begin perform public.record_security_event('ffffffff-ffff-4fff-8fff-ffffffffffff',a,'EXPORT'); raise exception 'Agent recorded event'; exception when insufficient_privilege then null; end;
+ begin perform public.record_security_event(admin_a,b,'EXPORT'); raise exception 'Cross agency event'; exception when insufficient_privilege then null; end;
+ begin perform public.record_security_event(admin_a,a,'OTHER'); raise exception 'Unknown action accepted'; exception when sqlstate '22023' then null; end;
+ for i in 1..5 loop perform public.record_security_event(admin_a,a,'EXPORT'); end loop;
+ begin perform public.record_security_event(admin_a,a,'EXPORT'); raise exception 'Export limit not enforced'; exception when sqlstate 'PT429' then null; end;
+ if (select count(*) from public.security_events where agency_id=a and actor=admin_a and action='EXPORT') <> 5 then raise exception 'Wrong number of events'; end if;
+ for i in 1..20 loop perform public.record_security_event(admin_a,a,'IMPORT'); perform public.record_security_event(admin_a,a,'INVITE'); end loop;
+ begin perform public.record_security_event(admin_a,a,'IMPORT'); raise exception 'Import limit not enforced'; exception when sqlstate 'PT429' then null; end;
+ begin perform public.record_security_event(admin_a,a,'INVITE'); raise exception 'Invite limit not enforced'; exception when sqlstate 'PT429' then null; end;
+ -- Limits are separate for each agency.
+ perform public.record_security_event('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',b,'EXPORT');
+ begin delete from public.security_events; raise exception 'Log can be deleted'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+-- Events older than an hour no longer count.
+update public.security_events set created_at = now() - interval '61 minutes';
+set local role service_role;
+select public.record_security_event('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',:'a_aid','EXPORT');
+reset role;
 rollback;

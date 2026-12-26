@@ -1,6 +1,7 @@
 import { filePrefix } from "@/lib/brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { supabaseConfig } from "@/lib/supabase/config";
+import { recordSecurityEvent } from "@/lib/supabase/security-events";
 import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +43,26 @@ export async function GET() {
   const exportClient = createClient(supabaseConfig()!.url, secret, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const recorded = await recordSecurityEvent(exportClient, {
+    actor: identity.claims.sub,
+    agency: membership.agency_id,
+    action: "EXPORT",
+  });
+  if (recorded === "limit")
+    return Response.json(
+      { error: "Export limit reached. Please try again in an hour." },
+      { status: 429, headers: { ...headers, "Retry-After": "3600" } },
+    );
+  if (recorded === "forbidden")
+    return Response.json(
+      { error: "Admin access required." },
+      { status: 403, headers },
+    );
+  if (recorded !== "recorded")
+    return Response.json(
+      { error: "Export could not be completed." },
+      { status: 500, headers },
+    );
   async function read(
     table:
       | "properties"

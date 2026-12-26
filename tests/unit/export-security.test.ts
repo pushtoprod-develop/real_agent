@@ -3,6 +3,7 @@ const mocks = vi.hoisted(() => ({
   claims: vi.fn(),
   membership: vi.fn(),
   rows: vi.fn(),
+  record: vi.fn(),
 }));
 vi.mock("@/lib/supabase/config", () => ({
   supabaseConfig: () => ({ url: "https://example.test", key: "public" }),
@@ -22,6 +23,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
+    rpc: mocks.record,
     from: (table: string) => ({
       select: () => ({
         eq: (column: string, value: string) => ({
@@ -44,6 +46,7 @@ beforeEach(() => {
     error: null,
   });
   mocks.rows.mockResolvedValue({ data: [], error: null });
+  mocks.record.mockResolvedValue({ data: null, error: null });
 });
 test("anonymous requests cannot export", async () => {
   mocks.claims.mockResolvedValue({ data: null, error: null });
@@ -70,4 +73,18 @@ test("admins can export only their own agency without caching", async () => {
   expect(mocks.rows).toHaveBeenCalledTimes(5);
   for (const call of mocks.rows.mock.calls)
     expect(call.slice(1)).toEqual(["agency_id", "agency-a"]);
+  expect(mocks.record).toHaveBeenCalledExactlyOnceWith(
+    "record_security_event",
+    { actor: "user", agency: "agency-a", event_action: "EXPORT" },
+  );
+});
+test.each([
+  ["PT429", 429],
+  ["42501", 403],
+  ["XX000", 500],
+])("no data is read when logging fails with %s", async (code, status) => {
+  mocks.record.mockResolvedValue({ data: null, error: { code } });
+  const response = await GET();
+  expect(response.status).toBe(status);
+  expect(mocks.rows).not.toHaveBeenCalled();
 });

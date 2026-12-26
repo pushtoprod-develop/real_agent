@@ -2,10 +2,19 @@
 import writeExcelFile from "write-excel-file/node";
 import { beforeEach, expect, test, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  access: vi.fn(),
+  rpc: vi.fn(),
+  record: vi.fn(),
+}));
 vi.mock("@/features/import/access", () => ({ adminContext: mocks.access }));
 vi.mock("@supabase/supabase-js", () => ({
-  createClient: () => ({ rpc: mocks.rpc }),
+  createClient: () => ({
+    rpc: (name: string, args: unknown) =>
+      name === "record_security_event"
+        ? mocks.record(args)
+        : mocks.rpc(name, args),
+  }),
 }));
 import { importWorkbook, type ImportState } from "@/features/import/actions";
 import { buildImportWorkbook } from "@/features/import/template";
@@ -28,6 +37,7 @@ beforeEach(() => {
     actor: "11111111-1111-4111-8111-111111111111",
     agency: "22222222-2222-4222-8222-222222222222",
   });
+  mocks.record.mockResolvedValue({ data: null, error: null });
   mocks.rpc.mockImplementation(async (_name, args) => ({
     data: {
       properties: args.property_rows.length,
@@ -147,4 +157,25 @@ test("a database failure reports that nothing was imported", async () => {
     status: "error",
     message: expect.stringContaining("nothing was imported"),
   });
+});
+
+test.each([
+  ["PT429", "hourly import limit"],
+  ["XX000", "nothing was imported"],
+])("nothing is imported when logging fails with %s", async (code, message) => {
+  mocks.record.mockResolvedValue({ data: null, error: { code } });
+  const result = await importWorkbook(
+    idle,
+    form(xlsx(await buildImportWorkbook())),
+  );
+  expect(result).toMatchObject({
+    status: "error",
+    message: expect.stringContaining(message),
+  });
+  expect(mocks.record).toHaveBeenCalledWith({
+    actor: "11111111-1111-4111-8111-111111111111",
+    agency: "22222222-2222-4222-8222-222222222222",
+    event_action: "IMPORT",
+  });
+  expect(mocks.rpc).not.toHaveBeenCalled();
 });

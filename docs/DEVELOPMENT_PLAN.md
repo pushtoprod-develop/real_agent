@@ -241,3 +241,14 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [x] After accepting an invitation, "Open workspace" returned to `/account` until the page was reloaded. The browser reused workspace pages preloaded before joining, whose layout redirects non-members. Accepting an invitation and creating an agency now clear those pages, and `/account` hides the settings links until the user is a member. Reproduced and verified on a production build against the local stack with an emulated Android phone.
 - [x] **Production:** the invitation migration is applied, the Email provider is off and `ALLOW_AGENCY_SIGNUP=false` is set.
 - [ ] **Production:** the Supabase **Invite user** email template still uses the default link instead of `supabase/templates/invite.html`.
+
+## Customer-data security (2026-12-27)
+
+- [x] Log and limit exports, imports and invitations per agency (`security_events`, migration `20261227120000_security_events.sql`). Each action stops if it cannot be logged.
+- [x] SQL tests for cross-agency customer, requirement and shortlist reads, and `npm run db:test:isolation`, which checks isolation over HTTP with real access tokens on the local stack.
+- [x] Leaked-password protection is not needed while sign-in is Google-only.
+- [x] **Production:** applied the security events migration. This build can now be deployed.
+- [ ] **Production:** confirm that a Google account without an agency reads no customer rows.
+- [ ] **Production:** test a restore into a separate restricted project. Storage photos are not part of database backups and need their own copy.
+- [ ] Turn on Google 2-Step Verification for agency admins, and MFA for Supabase, GitHub and hosting accounts.
+- [ ] Plan permanent customer deletion on request (DPDP Act). Customers can only be archived today.
