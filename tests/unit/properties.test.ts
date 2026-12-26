@@ -1,6 +1,7 @@
 import { loadTestFixtures } from "../fixtures/storage";
 import { beforeEach, expect, test, vi } from "vitest";
 import { seedProperties } from "../fixtures/properties";
+import { propertyKey } from "@/features/properties/duplicates";
 import { exactRupees, formatPrice } from "@/features/properties/format";
 import { queryProperties } from "@/features/properties/query";
 import {
@@ -210,4 +211,27 @@ test("preserves malformed or outdated data until explicit reset and reports stor
   } finally {
     spy.mockRestore();
   }
+});
+
+test("the same listing cannot be added twice, whatever the spacing or case", async () => {
+  const first = await propertyRepository.create(input);
+  await expect(
+    propertyRepository.create({
+      ...input,
+      title: "test   LISTING",
+      locality: " baner ",
+      priceInr: 9_000_000,
+    }),
+  ).rejects.toMatchObject({ code: "conflict" });
+  // A different BHK or society is a different property.
+  const other = await propertyRepository.create({ ...input, bhk: 3 });
+  await propertyRepository.create({ ...input, societyName: "Cedar Court" });
+  // Editing onto another listing is rejected; keeping your own identity is fine.
+  await expect(
+    propertyRepository.update(other.id, { ...input, bhk: 2 }),
+  ).rejects.toMatchObject({ code: "conflict" });
+  await propertyRepository.update(first.id, { ...input, priceInr: 8_000_000 });
+  expect(propertyKey(first)).toBe(
+    propertyKey({ ...first, title: "TEST listing" }),
+  );
 });

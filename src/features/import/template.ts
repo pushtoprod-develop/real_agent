@@ -225,7 +225,7 @@ function guideRows() {
       "Keep the header row in row 1 of each sheet. Delete the example rows before importing your own data.",
     ],
     [
-      "Each row becomes a new record. Importing the same file again adds the same records again.",
+      "Customers are matched by mobile number, and properties by title, city, locality, society, transaction type, property type and BHK. Rows that already exist are skipped and not changed, so importing the same file again is safe.",
     ],
     [
       "The whole file is rejected if any row has a problem, so nothing is half-imported.",

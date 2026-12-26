@@ -13,7 +13,13 @@ export type ImportState =
       issues: ImportIssue[];
       totalIssues: number;
     }
-  | { status: "done"; properties: number; customers: number };
+  | {
+      status: "done";
+      properties: number;
+      customers: number;
+      skippedProperties: number;
+      skippedCustomers: number;
+    };
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_REPORTED = 50;
@@ -78,10 +84,17 @@ export async function importWorkbook(
         ? "Only agency admins can import data."
         : "The import could not be saved, so nothing was imported. Please try again.",
     );
-  const counts = data as { properties?: number; customers?: number } | null;
+  const counts = data as {
+    properties?: number;
+    customers?: number;
+    skippedProperties?: number;
+    skippedCustomers?: number;
+  } | null;
   return {
     status: "done",
     properties: counts?.properties ?? parsed.properties.length,
     customers: counts?.customers ?? parsed.customers.length,
+    skippedProperties: counts?.skippedProperties ?? 0,
+    skippedCustomers: counts?.skippedCustomers ?? 0,
   };
 }

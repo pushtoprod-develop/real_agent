@@ -8,6 +8,8 @@ import {
   propertyInputSchema,
   propertySchema,
 } from "@/features/properties/schema";
+import { duplicatePropertyMessage } from "@/features/properties/duplicates";
+import { duplicateCustomerMessage } from "@/features/customers/duplicates";
 import {
   customerInput,
   customerSchema,
@@ -232,6 +234,13 @@ export async function workspaceAction(raw: Operation): Promise<Result> {
       };
     if (error.code === "P0002")
       return { ok: false, message: "This record no longer exists." };
+    if (error.code === "23505")
+      return {
+        ok: false,
+        message: isProperty
+          ? duplicatePropertyMessage
+          : duplicateCustomerMessage,
+      };
     if (error.code === "23514")
       return { ok: false, message: "Restore this record before editing." };
     return {

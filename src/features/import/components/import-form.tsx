@@ -43,9 +43,25 @@ export function ImportForm() {
           className="rounded-xl border border-success/30 bg-success/10 p-4 text-sm"
         >
           <p className="font-semibold">
-            Imported {state.properties} properties and {state.customers}{" "}
-            customers.
+            Added {state.properties} new{" "}
+            {state.properties === 1 ? "property" : "properties"} and{" "}
+            {state.customers} new{" "}
+            {state.customers === 1 ? "customer" : "customers"}.
           </p>
+          {(state.skippedProperties > 0 || state.skippedCustomers > 0) && (
+            <p className="mt-2 text-muted-foreground">
+              Skipped as already existing:{" "}
+              {[
+                state.skippedProperties > 0 &&
+                  `${state.skippedProperties} ${state.skippedProperties === 1 ? "property" : "properties"} (same title, location, type and BHK)`,
+                state.skippedCustomers > 0 &&
+                  `${state.skippedCustomers} ${state.skippedCustomers === 1 ? "customer" : "customers"} (same mobile number)`,
+              ]
+                .filter(Boolean)
+                .join(" and ")}
+              . Existing records were not changed.
+            </p>
+          )}
           <p className="mt-2 flex gap-4">
             <Link className="underline" href="/properties">
               View properties

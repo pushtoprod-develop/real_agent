@@ -18,6 +18,7 @@ import {
   type Requirement,
 } from "./schema";
 
+import { duplicateCustomerMessage } from "./duplicates";
 export const CUSTOMER_KEY = "propvia:customers:v1";
 const changeEvent = "propvia:customer-change";
 const stored = z.object({
@@ -219,6 +220,15 @@ function save(
         "conflict",
         "Restore this customer before editing.",
       );
+    if (
+      "customer" in fields &&
+      data.customers.some(
+        (item) =>
+          item.id !== existing?.customer.id &&
+          item.phone === fields.customer.phone,
+      )
+    )
+      throw new CustomerError("conflict", duplicateCustomerMessage);
     const now = new Date().toISOString();
     const customer: Customer = {
       ...("customer" in fields ? fields.customer : existing!.customer),
