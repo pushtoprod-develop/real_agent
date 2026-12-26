@@ -9,7 +9,7 @@ export async function recordSecurityEvent(
   event: {
     actor: string;
     agency: string;
-    action: "EXPORT" | "IMPORT" | "INVITE";
+    action: "IMPORT" | "INVITE";
   },
 ): Promise<SecurityEventResult> {
   const { error } = await service.rpc("record_security_event", {

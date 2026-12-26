@@ -95,13 +95,6 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
             <Button asChild>
               <Link href="/dashboard">Open workspace</Link>
             </Button>
-            {membership.data.role === "ADMIN" && (
-              <p>
-                <Link className="text-primary underline" href="/api/export">
-                  Download agency data (JSON)
-                </Link>
-              </p>
-            )}
             <Button asChild variant="outline">
               <Link href="/settings/team">Manage team</Link>
             </Button>
