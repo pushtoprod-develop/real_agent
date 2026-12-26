@@ -14,6 +14,7 @@ import {
 import { exactRupees, formatDate, formatPrice } from "../format";
 import { useProperty } from "../use-inventory";
 import { PropertyActions } from "./property-actions";
+import { PropertyImageCarousel } from "./property-image-carousel";
 import { PropertyForm } from "./property-form";
 import { getPropertyImages } from "../actions";
 import { useEffect, useState } from "react";
@@ -111,24 +112,13 @@ export function PropertyDetail({
       />
       <div className="space-y-5 break-words">
         <section
-          className={`${panel} grid gap-5 p-5 md:grid-cols-[220px_minmax(0,1fr)]`}
+          className={`${panel} grid gap-5 p-5 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)]`}
         >
-          <div className="grid gap-2">
-            {images.length ? (
-              images.map((image) => (
-                <img
-                  key={image.url}
-                  src={image.url}
-                  alt={image.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-36 w-full rounded-lg object-cover"
-                />
-              ))
-            ) : (
-              <PropertyPlaceholder className="h-40" />
-            )}
-          </div>
+          {images.length ? (
+            <PropertyImageCarousel key={id} images={images} />
+          ) : (
+            <PropertyPlaceholder className="aspect-[4/3]" />
+          )}
           <div className="space-y-3">
             <PropertyStatus property={property} />
             <p className="text-3xl font-bold tracking-tight">
