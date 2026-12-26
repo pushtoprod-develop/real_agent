@@ -252,3 +252,8 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [ ] **Production:** test a restore into a separate restricted project. Storage photos are not part of database backups and need their own copy.
 - [ ] Turn on Google 2-Step Verification for agency admins, and MFA for Supabase, GitHub and hosting accounts.
 - [ ] Plan permanent customer deletion on request (DPDP Act). Customers can only be archived today.
+
+## Property photo carousel (2026-12-27)
+
+- [x] The property page shows photos in one carousel on mobile and desktop: swipe, previous/next buttons, arrow keys, thumbnails and a photo counter. Whole photos are shown instead of cropped ones.
+- [ ] Not checked with real uploaded photos in the signed-in Supabase workspace.
