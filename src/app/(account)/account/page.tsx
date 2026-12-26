@@ -51,7 +51,7 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
         title="Account"
         description="Manage your agency workspace and account access."
       />
-      <SettingsNav active="account" />
+      {membership.data && <SettingsNav active="account" />}
       {formError === "invitation" && (
         <p role="alert" className="text-sm text-destructive">
           This invitation could not be updated. It may have been cancelled.
