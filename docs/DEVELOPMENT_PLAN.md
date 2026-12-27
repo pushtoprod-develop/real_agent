@@ -269,7 +269,7 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 
 - [x] Agency admins can delete an archived customer for good. `delete_customer_permanently` (migration `20261227150000_permanent_customer_deletion.sql`) checks the role and the archived state, then removes the shortlist, requirements and customer in one transaction. `customer_deletions` keeps only the agency, who and when.
 - [x] SQL tests with two agencies (including a forced mid-delete failure), the HTTP isolation check, unit tests, and a phone-sized browser run against the local stack.
-- [ ] **Production:** apply the migration before deploying.
+- [x] **Production:** migration applied on 2026-12-27. The build that uses it is not deployed yet.
 - [ ] Database backups still hold deleted customers until they expire. Confirm the retention period with the client.
 - [ ] The unused `leads` table is not linked to customers, so deletion does not touch it.
 
@@ -278,7 +278,7 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [x] One next follow-up per customer (date, optional time, note, responsible agent), with completed ones kept as history. Migration `20261228090000_follow_up_reminders.sql`.
 - [x] Dashboard "Today" list: overdue, today and upcoming, Mine / Everyone, call and WhatsApp buttons, done-with-result-and-next-date in one step.
 - [x] SQL tests with two agencies, the HTTP isolation check, unit tests, and a phone-sized browser run against the local stack with the device in another time zone.
-- [ ] **Production:** apply the migration before deploying.
+- [x] **Production:** migration applied on 2026-12-27. The build that uses it is not deployed yet.
 - [ ] Not checked on a physical phone. Phone notifications and repeating reminders are out of scope.
 
 ## Site visits (2026-12-27)
@@ -287,5 +287,5 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [x] Visits appear in the Today list and on the customer and property pages. Booking warns when the agent has another visit within an hour.
 - [x] WhatsApp confirmation drafts use only the property title, locality and city.
 - [x] SQL tests with two agencies, the HTTP isolation check, unit tests, and a phone-sized browser run against the local stack.
-- [ ] **Production:** apply the migration before deploying.
+- [x] **Production:** migration applied on 2026-12-27. The build that uses it is not deployed yet.
 - [ ] Not checked on a physical phone.
