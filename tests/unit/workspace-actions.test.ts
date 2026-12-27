@@ -100,3 +100,25 @@ test("explains duplicate customers and properties instead of a generic failure",
     message: expect.stringContaining("already in your inventory"),
   });
 });
+
+test("only an agency admin can permanently delete a customer", async () => {
+  claims.mockResolvedValue({ data: { claims: { sub: "user" } }, error: null });
+  const request = {
+    type: "customer-delete",
+    id: "11111111-1111-4111-8111-111111111111",
+  } as const;
+  membership.mockResolvedValue({
+    data: { agency_id: "agency", role: "AGENT" },
+    error: null,
+  });
+  expect((await workspaceAction(request)).ok).toBe(false);
+  expect(rpc).not.toHaveBeenCalled();
+  membership.mockResolvedValue({
+    data: { agency_id: "agency", role: "ADMIN" },
+    error: null,
+  });
+  expect(await workspaceAction(request)).toEqual({ ok: true, data: true });
+  expect(rpc).toHaveBeenCalledWith("delete_customer_permanently", {
+    target_customer: request.id,
+  });
+});

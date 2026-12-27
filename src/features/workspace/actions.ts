@@ -35,6 +35,7 @@ const operationSchema = z.discriminatedUnion("type", [
     ]),
     id: z.uuid(),
   }),
+  z.object({ type: z.literal("customer-delete"), id: z.uuid() }),
   z.object({ type: z.literal("customer-create"), input: customerInput }),
   z.object({
     type: z.literal("customer-update"),
@@ -79,7 +80,7 @@ export async function workspaceAction(raw: Operation): Promise<Result> {
   const actor = identity.claims.sub;
   const { data: membership, error: membershipError } = await client
     .from("agency_members")
-    .select("agency_id")
+    .select("agency_id, role")
     .eq("user_id", actor)
     .maybeSingle();
   if (membershipError || !membership)
@@ -89,6 +90,30 @@ export async function workspaceAction(raw: Operation): Promise<Result> {
     };
   const agency = membership.agency_id;
   const input = parsed.data;
+  if (input.type === "customer-delete") {
+    if (membership.role !== "ADMIN")
+      return {
+        ok: false,
+        message: "Only agency admins can permanently delete customers.",
+      };
+    // The database function repeats the admin and archived checks and deletes
+    // everything in one transaction.
+    const { error } = await client.rpc("delete_customer_permanently", {
+      target_customer: input.id,
+    });
+    if (!error) return { ok: true, data: true };
+    return {
+      ok: false,
+      message:
+        error.code === "42501"
+          ? "Only agency admins can permanently delete customers."
+          : error.code === "P0002"
+            ? "This record no longer exists."
+            : error.code === "23514"
+              ? "Archive this customer before deleting."
+              : "The customer could not be deleted. Nothing was removed.",
+    };
+  }
   if (input.type.startsWith("shortlist-")) {
     const shortlist = input as {
       type: string;

@@ -31,6 +31,10 @@ Customer identity has its own immutable UUID and agency reference. Requirements 
 
 Locality preferences use case and whitespace normalisation and BHK preferences use unique integers. Store optional minimum and required maximum budgets as positive integer rupees. Use `minimum_land_area_sqft` for plots and `minimum_carpet_area_sqft` for buildings.
 
+## Permanent customer deletion
+
+Only an agency admin can delete a customer, and only after archiving them. The browser-facing `delete_customer_permanently(target_customer)` function checks both and removes the shortlist, requirements and customer in one transaction. Direct table deletes remain revoked. `customer_deletions` records the agency, the admin and the time, and nothing about the customer; only that agency's admin can read it. Any new table holding customer data must reference `customers` with `on delete cascade`. Deleted data remains in database backups until they expire.
+
 ## Security events
 
 `security_events` records who started an import or invitation, for which agency and when. It never holds customer data. A row means the attempt was allowed, not that it finished. Server code calls `record_security_event(actor, agency, event_action)` with the server key before the action. The function requires an agency admin, limits each agency per hour (20 imports, 20 invitations) and raises `PT429` over the limit. The action stops if the event cannot be recorded. Clients cannot read or write the table, and the server key can only read it directly. The function and table still accept `EXPORT` because the log holds entries from the removed data export; no code records it now.

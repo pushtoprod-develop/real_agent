@@ -2,6 +2,8 @@
 import { WorkspaceError } from "@/features/workspace/client";
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useWorkspace } from "@/features/workspace/context";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ActionGroup } from "@/components/ui/action-group";
@@ -54,6 +56,7 @@ function Confirm({
   actionLabel,
   pendingLabel = "Working…",
   compact = false,
+  destructive = false,
 }: {
   trigger: string;
   title: string;
@@ -62,6 +65,7 @@ function Confirm({
   actionLabel: string;
   pendingLabel?: string;
   compact?: boolean;
+  destructive?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -80,7 +84,9 @@ function Confirm({
         <Button
           type="button"
           variant={compact ? "ghost" : "outline"}
-          className={compact ? "px-2" : undefined}
+          className={[compact && "px-2", destructive && "text-destructive"]
+            .filter(Boolean)
+            .join(" ")}
         >
           {trigger}
         </Button>
@@ -105,6 +111,7 @@ function Confirm({
             </Dialog.Close>
             <Button
               type="button"
+              variant={destructive ? "destructive" : "default"}
               loading={pending}
               onClick={async () => {
                 setPending(true);
@@ -126,6 +133,37 @@ function Confirm({
     </Dialog.Root>
   );
 }
+function DeleteCustomer({
+  customer,
+  compact,
+}: {
+  customer: Customer;
+  compact: boolean;
+}) {
+  const router = useRouter();
+  return (
+    <Confirm
+      trigger="Delete permanently"
+      title="Delete this customer permanently?"
+      description={`${customer.name}, their requirements and their shortlist will be deleted. This cannot be undone.`}
+      actionLabel="Delete permanently"
+      pendingLabel="Deleting…"
+      compact={compact}
+      destructive
+      action={async () => {
+        await customerRepository.delete(customer.id);
+        try {
+          // An unsaved edit of this customer may still be kept in the browser.
+          localStorage.removeItem(`propvia:draft:customer:${customer.id}`);
+        } catch {
+          /* Storage can be unavailable; there is then no draft either. */
+        }
+        notifyInventory("Customer permanently deleted.");
+        router.push("/customers");
+      }}
+    />
+  );
+}
 export function CustomerActions({
   customer,
   hasRequirement,
@@ -137,6 +175,7 @@ export function CustomerActions({
   showView?: boolean;
   showMatch?: boolean;
 }) {
+  const { isAdmin } = useWorkspace();
   const archived = Boolean(customer.archivedAt);
   const verb = archived ? "Restore" : "Archive";
   return (
@@ -195,6 +234,9 @@ export function CustomerActions({
           );
         }}
       />
+      {archived && isAdmin && (
+        <DeleteCustomer customer={customer} compact={showView} />
+      )}
     </ActionGroup>
   );
 }

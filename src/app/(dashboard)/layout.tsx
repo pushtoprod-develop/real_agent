@@ -14,6 +14,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
   let email: string | undefined;
   let agentName: string | undefined;
   let agencyName: string | undefined;
+  let isAdmin: boolean | undefined;
   if (configured) {
     const client = await createSupabaseServerClient();
     const { data, error } = await client.auth.getClaims();
@@ -29,7 +30,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
 
     const membership = await client
       .from("agency_members")
-      .select("agencies(name)")
+      .select("role, agencies(name)")
       .eq("user_id", data.claims.sub)
       .maybeSingle();
     if (membership.error) {
@@ -49,6 +50,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
       );
     }
     if (!membership.data) redirect("/account");
+    isAdmin = membership.data.role === "ADMIN";
     const agency = z
       .object({ name: z.string().min(1) })
       .safeParse(membership.data.agencies);
@@ -77,6 +79,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
       email={email}
       agentName={agentName}
       agencyName={agencyName}
+      isAdmin={isAdmin}
       signOutAction={configured ? signOut : undefined}
     >
       {children}
