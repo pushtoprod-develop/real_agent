@@ -4,7 +4,6 @@ import { z } from "zod";
 import {
   invokeWorkspace,
   isSupabaseWorkspace,
-  subscribeWorkspace,
 } from "@/features/workspace/client";
 import { useWorkspace } from "@/features/workspace/context";
 import { useRepository } from "@/lib/use-repository";
@@ -16,8 +15,8 @@ const load = async () =>
   isSupabaseWorkspace()
     ? members.parse(await invokeWorkspace({ type: "team-list" }))
     : [];
-const subscribe = (reload: () => void) =>
-  isSupabaseWorkspace() ? subscribeWorkspace(reload) : () => {};
+// The team changes only on the settings page, so nothing here reloads it.
+const subscribe = () => () => {};
 
 /** The agency's current members. The demo has only the person using it. */
 export function useMembers() {

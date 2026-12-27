@@ -56,6 +56,7 @@ export function TodayList({
   const followUps = useFollowUps();
   const team = useMembers();
   const today = useToday();
+  const booked = visits.status === "ready" ? visits.data : [];
   const [scope, setScope] = useSessionState<"mine" | "everyone">(
     "propvia:view:today:scope:v1",
     "mine",
@@ -119,18 +120,23 @@ export function TodayList({
               visit={visit}
               customerName={customer.name}
               onRecorded={setOffer}
+              team={team}
+              visits={booked}
             />
             <UpdateVisit
               move
               visit={visit}
               customerName={customer.name}
               onRecorded={setOffer}
+              team={team}
+              visits={booked}
             />
             {property && (
               <VisitConfirmation
                 visit={visit}
                 customer={customer}
                 property={property}
+                team={team}
               />
             )}
           </>
@@ -237,6 +243,8 @@ export function TodayList({
           customerId={offer}
           customerName={active.get(offer)?.name ?? "Customer"}
           onClose={() => setOffer(undefined)}
+          team={team}
+          followUps={followUps.status === "ready" ? followUps.data : undefined}
         />
       )}
     </section>

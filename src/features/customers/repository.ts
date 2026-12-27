@@ -347,7 +347,7 @@ const demoCustomerRepository: CustomerRepository = {
 };
 export const subscribeCustomers = (reload: () => void) =>
   isSupabaseWorkspace()
-    ? subscribeWorkspace(reload)
+    ? subscribeWorkspace(reload, ["customer"])
     : subscribeDemoStorage(CUSTOMER_KEY, changeEvent, reload);
 export function resetDemoCustomers() {
   return serializeDemoWrite(CUSTOMER_KEY, () => {

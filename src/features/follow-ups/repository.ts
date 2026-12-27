@@ -115,5 +115,5 @@ export const followUpRepository = {
 };
 export const subscribeFollowUps = (reload: () => void) =>
   isSupabaseWorkspace()
-    ? subscribeWorkspace(reload)
+    ? subscribeWorkspace(reload, ["follow-up", "customer"])
     : subscribeDemoStorage(FOLLOW_UP_KEY, followUpEvent, reload);

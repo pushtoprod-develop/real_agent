@@ -9,6 +9,7 @@ import { useToday } from "@/features/follow-ups/use-today";
 import { panel } from "@/features/properties/components/property-ui";
 import type { Property } from "@/features/properties/schema";
 import { useInventory } from "@/features/properties/use-inventory";
+import { useFollowUps } from "@/features/follow-ups/components/follow-up-section";
 import { useMembers } from "@/features/team/use-members";
 import { isPast } from "../logic";
 import { outcomes, type Visit } from "../schema";
@@ -32,7 +33,11 @@ function Rows({
   show,
   today,
   onRecorded,
+  team,
+  visits,
 }: {
+  team: ReturnType<typeof useMembers>;
+  visits: readonly Visit[];
   rows: Row[];
   heading: string;
   /** Which side of the visit to name; the page already shows the other. */
@@ -40,7 +45,6 @@ function Rows({
   today: string;
   onRecorded: (customerId: string) => void;
 }) {
-  const team = useMembers();
   if (!rows.length) return null;
   return (
     <div>
@@ -85,18 +89,23 @@ function Rows({
                   visit={visit}
                   customerName={customer.name}
                   onRecorded={onRecorded}
+                  team={team}
+                  visits={visits}
                 />
                 <UpdateVisit
                   move
                   visit={visit}
                   customerName={customer.name}
                   onRecorded={onRecorded}
+                  team={team}
+                  visits={visits}
                 />
                 {property && (
                   <VisitConfirmation
                     visit={visit}
                     customer={customer}
                     property={property}
+                    team={team}
                   />
                 )}
               </div>
@@ -112,7 +121,13 @@ function VisitHistory({
   rows,
   show,
   customerName,
+  team,
+  visits,
+  followUps,
 }: {
+  team: ReturnType<typeof useMembers>;
+  visits: readonly Visit[];
+  followUps: ReturnType<typeof useFollowUps>;
   rows: Row[];
   show: "property" | "customer";
   customerName: (id: string) => string;
@@ -120,7 +135,7 @@ function VisitHistory({
   const today = useToday();
   const [offer, setOffer] = useState<string>();
   const sorted = [...rows].sort((a, b) => bySchedule(a.visit, b.visit));
-  const props = { show, today, onRecorded: setOffer };
+  const props = { show, today, onRecorded: setOffer, team, visits };
   return (
     <>
       <Rows
@@ -141,6 +156,8 @@ function VisitHistory({
           customerId={offer}
           customerName={customerName(offer)}
           onClose={() => setOffer(undefined)}
+          team={team}
+          followUps={followUps.status === "ready" ? followUps.data : undefined}
         />
       )}
     </>
@@ -155,6 +172,8 @@ export function CustomerVisits({
   properties: readonly Property[];
 }) {
   const state = useVisits();
+  const team = useMembers();
+  const followUps = useFollowUps();
   const byId = new Map(properties.map((item) => [item.id, item]));
   return (
     <section aria-labelledby="visits" className={`${panel} space-y-4 p-5`}>
@@ -163,7 +182,12 @@ export function CustomerVisits({
           Site visits
         </h2>
         {!customer.archivedAt && (
-          <BookVisit customer={customer} properties={properties} />
+          <BookVisit
+            customer={customer}
+            properties={properties}
+            team={team}
+            visits={state.status === "ready" ? state.data : []}
+          />
         )}
       </div>
       {customer.archivedAt ? (
@@ -180,6 +204,9 @@ export function CustomerVisits({
         <VisitHistory
           show="property"
           customerName={() => customer.name}
+          team={team}
+          visits={state.data}
+          followUps={followUps}
           rows={state.data
             .filter((visit) => visit.customerId === customer.id)
             .map((visit) => ({
@@ -195,6 +222,8 @@ export function CustomerVisits({
 
 export function PropertyVisits({ propertyId }: { propertyId: string }) {
   const state = useVisits();
+  const team = useMembers();
+  const followUps = useFollowUps();
   const customers = useCustomers();
   const inventory = useInventory();
   const property =
@@ -226,6 +255,9 @@ export function PropertyVisits({ propertyId }: { propertyId: string }) {
       ) : (
         <VisitHistory
           show="customer"
+          team={team}
+          visits={state.data}
+          followUps={followUps}
           customerName={(id) => active.get(id)?.name ?? "Customer"}
           rows={state.data.flatMap((visit) => {
             const customer = active.get(visit.customerId);

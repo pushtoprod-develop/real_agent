@@ -201,7 +201,7 @@ export function resetDemoInventory() {
 
 export function subscribeInventory(reload: () => void) {
   return isSupabaseWorkspace()
-    ? subscribeWorkspace(reload)
+    ? subscribeWorkspace(reload, ["property"])
     : subscribeDemoStorage(STORAGE_KEY, changeEvent, reload);
 }
 

@@ -71,7 +71,9 @@ export async function visitOperation(
           new_at: operation.input.next?.time,
           new_agent: operation.input.next?.agentId ?? undefined,
         });
-  return error
-    ? { ok: false, message: message(error.code) }
-    : { ok: true, data: true };
+  if (error) return { ok: false, message: message(error.code) };
+  // Answer with the new list, so the browser need not ask for it separately.
+  const list = await visitOperation(client, agency, { type: "visit-list" });
+  // The change is saved even if reading the list back fails.
+  return { ok: true, data: list.ok ? list.data : true };
 }
