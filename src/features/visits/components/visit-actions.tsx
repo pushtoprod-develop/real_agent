@@ -5,20 +5,21 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { Button } from "@/components/ui/button";
 import type { Customer } from "@/features/customers/schema";
 import { ScheduleFields } from "@/features/follow-ups/components/follow-up-actions";
-import { useFollowUps } from "@/features/follow-ups/components/follow-up-section";
 import { followUpRepository } from "@/features/follow-ups/repository";
-import { followUpInput } from "@/features/follow-ups/schema";
+import { followUpInput, type FollowUp } from "@/features/follow-ups/schema";
 import { formatClock, formatDay } from "@/features/follow-ups/dates";
 import {
   control,
   notifyInventory,
 } from "@/features/properties/components/property-ui";
 import type { Property } from "@/features/properties/schema";
-import { useMembers } from "@/features/team/use-members";
+import type { useMembers } from "@/features/team/use-members";
 import { useWorkspace } from "@/features/workspace/context";
+import { useRepository } from "@/lib/use-repository";
 import {
   invokeWorkspace,
   isSupabaseWorkspace,
+  subscribeWorkspace,
 } from "@/features/workspace/client";
 import { whatsappLink } from "@/features/matching/whatsapp";
 import { clashes } from "../logic";
@@ -30,27 +31,41 @@ import {
   type Outcome,
   type Visit,
 } from "../schema";
-import { useVisits } from "../use-visits";
 import { visitMessage } from "../whatsapp";
 
 const label = "flex flex-col gap-1.5 text-sm font-medium";
 
 type Slot = { date: string; time: string; agentId: string };
+/** Loaded by the page, so that opening a form asks the server for nothing. */
+type Loaded = {
+  team: ReturnType<typeof useMembers>;
+  visits: readonly Visit[];
+};
+
+const loadShortlist = async (customerId: string) =>
+  isSupabaseWorkspace()
+    ? ((await invokeWorkspace({
+        type: "shortlist-list",
+        customerId,
+      })) as string[])
+    : [];
+const subscribeShortlist = (reload: () => void) =>
+  isSupabaseWorkspace() ? subscribeWorkspace(reload, ["shortlist"]) : () => {};
 
 /** Date, time and agent, with a warning when the agent is already booked. */
 function SlotFields({
   slot,
   onChange,
   ignore,
-}: {
+  team,
+  visits,
+}: Loaded & {
   slot: Slot;
   onChange: (slot: Slot) => void;
   ignore?: string;
 }) {
-  const team = useMembers();
-  const visits = useVisits();
   const clash = clashes(
-    visits.status === "ready" ? visits.data : [],
+    visits,
     { ...slot, agentId: slot.agentId || null },
     ignore,
   );
@@ -108,14 +123,17 @@ function SlotFields({
 export function BookVisit({
   customer,
   properties,
-}: {
+  team,
+  visits,
+}: Loaded & {
   customer: Customer;
   properties: readonly Property[];
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [propertyId, setPropertyId] = useState("");
-  const [shortlist, setShortlist] = useState<string[]>([]);
+  const saved = useRepository(loadShortlist, subscribeShortlist, customer.id);
+  const shortlist = saved.status === "ready" ? saved.data : [];
   const { userId } = useWorkspace();
   const empty = { date: "", time: "", agentId: userId };
   const [slot, setSlot] = useState<Slot>(empty);
@@ -125,14 +143,6 @@ export function BookVisit({
     setSlot(empty);
     setSearch("");
     setPropertyId("");
-    if (isSupabaseWorkspace())
-      void invokeWorkspace({
-        type: "shortlist-list",
-        customerId: customer.id,
-      }).then(
-        (ids) => setShortlist(ids as string[]),
-        () => setShortlist([]),
-      );
   }
   const term = search.trim().toLowerCase();
   const available = properties.filter(
@@ -199,7 +209,7 @@ export function BookVisit({
           )}
         </select>
       </label>
-      <SlotFields slot={slot} onChange={setSlot} />
+      <SlotFields slot={slot} onChange={setSlot} team={team} visits={visits} />
     </FormDialog>
   );
 }
@@ -210,7 +220,9 @@ export function UpdateVisit({
   customerName,
   move = false,
   onRecorded,
-}: {
+  team,
+  visits,
+}: Loaded & {
   visit: Visit;
   customerName: string;
   move?: boolean;
@@ -273,7 +285,13 @@ export function UpdateVisit({
         </label>
       )}
       {rescheduling && (
-        <SlotFields slot={slot} onChange={setSlot} ignore={visit.id} />
+        <SlotFields
+          slot={slot}
+          onChange={setSlot}
+          ignore={visit.id}
+          team={team}
+          visits={visits}
+        />
       )}
       <label className={label}>
         Private note (optional)
@@ -297,16 +315,19 @@ export function NextFollowUpOffer({
   customerId,
   customerName,
   onClose,
+  team,
+  followUps,
 }: {
   customerId: string;
   customerName: string;
   onClose: () => void;
+  team: Loaded["team"];
+  /** Undefined until they have loaded. */
+  followUps: readonly FollowUp[] | undefined;
 }) {
-  const followUps = useFollowUps();
-  const team = useMembers();
-  if (followUps.status !== "ready") return null;
+  if (!followUps) return null;
   // There is one open follow-up per customer, so an existing one is moved.
-  const current = followUps.data.find(
+  const current = followUps.find(
     (item) => item.customerId === customerId && !item.completedAt,
   );
   return (
@@ -346,16 +367,17 @@ export function VisitConfirmation({
   visit,
   customer,
   property,
+  team,
 }: {
   visit: Visit;
   customer: Customer;
   property: Property;
+  team: Loaded["team"];
 }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [feedback, setFeedback] = useState("");
   const { agencyName, agentName } = useWorkspace();
-  const team = useMembers();
   const link = whatsappLink(message, customer.phone);
   async function copy() {
     try {

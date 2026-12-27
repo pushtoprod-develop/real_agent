@@ -44,7 +44,13 @@ export async function invokeWorkspace(action: Operation) {
   // A request started before this change may not include it.
   reading.clear();
   const area = areas.find((name) => action.type.startsWith(`${name}-`));
+  // A save may answer with the new list; views reloading now can use it.
+  const list = Array.isArray(data)
+    ? JSON.stringify({ type: `${area}-list` })
+    : undefined;
+  if (list) reading.set(list, Promise.resolve(data));
   window.dispatchEvent(new CustomEvent(eventName, { detail: area }));
+  if (list) reading.delete(list);
   try {
     const channel = new BroadcastChannel(eventName);
     channel.postMessage({ area, tab });

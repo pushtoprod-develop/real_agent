@@ -56,3 +56,19 @@ test("a change reloads only the views that show it", async () => {
   expect(properties).not.toHaveBeenCalled();
   stop.forEach((unsubscribe) => unsubscribe());
 });
+
+test("a save that answers with the new list needs no second request", async () => {
+  const rows = [{ id: "saved" }];
+  action.mockResolvedValue({ ok: true, data: rows });
+  let shown: Promise<unknown> | undefined;
+  const stop = subscribeWorkspace(() => {
+    shown = invokeWorkspace(list);
+  }, ["follow-up"]);
+  await invokeWorkspace(save);
+  await expect(shown).resolves.toBe(rows);
+  expect(action).toHaveBeenCalledTimes(1);
+  // Later loads ask the server again.
+  await invokeWorkspace(list);
+  expect(action).toHaveBeenCalledTimes(2);
+  stop();
+});

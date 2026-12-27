@@ -83,7 +83,11 @@ export async function followUpOperation(
           next_details: operation.next?.note,
           next_assignee: operation.next?.assigneeId ?? undefined,
         });
-  return error
-    ? { ok: false, message: message(error.code) }
-    : { ok: true, data: true };
+  if (error) return { ok: false, message: message(error.code) };
+  // Answer with the new list, so the browser need not ask for it separately.
+  const list = await followUpOperation(client, agency, {
+    type: "follow-up-list",
+  });
+  // The change is saved even if reading the list back fails.
+  return { ok: true, data: list.ok ? list.data : true };
 }
