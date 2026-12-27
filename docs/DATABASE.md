@@ -39,6 +39,10 @@ Only an agency admin can delete a customer, and only after archiving them. The b
 
 `follow_ups` holds a customer's next follow-up and the completed ones as history; a partial unique index allows one open row per customer. Members read their agency's rows and write only through `save_follow_up` (add or move) and `complete_follow_up` (result plus optional next date, in one transaction). Both refuse archived customers. `due_date` and `due_time` are India calendar values; the app computes "today" in `Asia/Kolkata`. The assignee must be a current member: removing an agent sets it to null. Deleting a customer cascades.
 
+## Site visits
+
+`site_visits` holds one row per booked slot. A row with no `outcome` is scheduled. Members read their agency's rows and write only through `book_site_visit` and `record_site_visit`. Recording `RESCHEDULED` also books the new slot in the same transaction. Overlapping visits are allowed; the app only warns. Removing an agent sets `agent_id` to null, and deleting a customer cascades. The customer-facing confirmation uses only the property title, locality and city.
+
 ## Security events
 
 `security_events` records who started an import or invitation, for which agency and when. It never holds customer data. A row means the attempt was allowed, not that it finished. Server code calls `record_security_event(actor, agency, event_action)` with the server key before the action. The function requires an agency admin, limits each agency per hour (20 imports, 20 invitations) and raises `PT429` over the limit. The action stops if the event cannot be recorded. Clients cannot read or write the table, and the server key can only read it directly. The function and table still accept `EXPORT` because the log holds entries from the removed data export; no code records it now.

@@ -63,7 +63,12 @@ export function Dashboard() {
           </Button>
         }
       />
-      {customers.status === "ready" && <TodayList customers={customers.data} />}
+      {customers.status === "ready" && (
+        <TodayList
+          customers={customers.data}
+          properties={inventory.status === "ready" ? inventory.data : []}
+        />
+      )}
       <section
         aria-labelledby="workspace-heading"
         className="mb-6 rounded-2xl bg-secondary p-6 text-secondary-foreground sm:p-8"
