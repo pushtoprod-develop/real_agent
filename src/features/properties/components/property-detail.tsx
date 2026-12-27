@@ -14,6 +14,7 @@ import {
 import { exactRupees, formatDate, formatPrice } from "../format";
 import { useProperty } from "../use-inventory";
 import { PropertyActions } from "./property-actions";
+import { PropertyVisits } from "@/features/visits/components/visit-list";
 import { PropertyImageCarousel } from "./property-image-carousel";
 import { PropertyForm } from "./property-form";
 import { getPropertyImages } from "../actions";
@@ -174,6 +175,7 @@ export function PropertyDetail({
             ]}
           />
         </section>
+        <PropertyVisits propertyId={property.id} />
         <section className="rounded-xl border border-border bg-muted p-5">
           <h2 className="font-semibold">Private information</h2>
           <p className="mb-4 mt-1 text-sm text-muted-foreground">

@@ -169,6 +169,8 @@ try {
               "supabase/tests/foundation.sql",
               "supabase/tests/business_mutations.sql",
               "supabase/tests/customer_deletion.sql",
+              "supabase/tests/follow_ups.sql",
+              "supabase/tests/site_visits.sql",
             ];
     for (const file of files) {
       execFileSync(

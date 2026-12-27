@@ -211,6 +211,76 @@ export type Database = {
           },
         ];
       };
+      follow_ups: {
+        Row: {
+          agency_id: string;
+          assignee_id: string | null;
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string;
+          due_date: string;
+          due_time: string | null;
+          id: string;
+          note: string;
+          result: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          agency_id: string;
+          assignee_id?: string | null;
+          completed_at?: string | null;
+          completed_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id: string;
+          due_date: string;
+          due_time?: string | null;
+          id?: string;
+          note?: string;
+          result?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          agency_id?: string;
+          assignee_id?: string | null;
+          completed_at?: string | null;
+          completed_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string;
+          due_date?: string;
+          due_time?: string | null;
+          id?: string;
+          note?: string;
+          result?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "follow_ups_agency_id_assignee_id_fkey";
+            columns: ["agency_id", "assignee_id"];
+            isOneToOne: false;
+            referencedRelation: "agency_members";
+            referencedColumns: ["agency_id", "user_id"];
+          },
+          {
+            foreignKeyName: "follow_ups_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "follow_ups_customer_id_agency_id_fkey";
+            columns: ["customer_id", "agency_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id", "agency_id"];
+          },
+        ];
+      };
       leads: {
         Row: {
           agency_id: string;
@@ -433,6 +503,83 @@ export type Database = {
           },
         ];
       };
+      site_visits: {
+        Row: {
+          agency_id: string;
+          agent_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string;
+          id: string;
+          outcome: string | null;
+          outcome_note: string;
+          property_id: string;
+          recorded_at: string | null;
+          recorded_by: string | null;
+          visit_date: string;
+          visit_time: string;
+        };
+        Insert: {
+          agency_id: string;
+          agent_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id: string;
+          id?: string;
+          outcome?: string | null;
+          outcome_note?: string;
+          property_id: string;
+          recorded_at?: string | null;
+          recorded_by?: string | null;
+          visit_date: string;
+          visit_time: string;
+        };
+        Update: {
+          agency_id?: string;
+          agent_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string;
+          id?: string;
+          outcome?: string | null;
+          outcome_note?: string;
+          property_id?: string;
+          recorded_at?: string | null;
+          recorded_by?: string | null;
+          visit_date?: string;
+          visit_time?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "site_visits_agency_id_agent_id_fkey";
+            columns: ["agency_id", "agent_id"];
+            isOneToOne: false;
+            referencedRelation: "agency_members";
+            referencedColumns: ["agency_id", "user_id"];
+          },
+          {
+            foreignKeyName: "site_visits_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "site_visits_customer_id_agency_id_fkey";
+            columns: ["customer_id", "agency_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id", "agency_id"];
+          },
+          {
+            foreignKeyName: "site_visits_property_id_agency_id_fkey";
+            columns: ["property_id", "agency_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id", "agency_id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -441,6 +588,27 @@ export type Database = {
       accept_agency_invitation: {
         Args: { target_invitation: string };
         Returns: string;
+      };
+      book_site_visit: {
+        Args: {
+          agent?: string;
+          target_customer: string;
+          target_property: string;
+          visit_at: string;
+          visit_on: string;
+        };
+        Returns: string;
+      };
+      complete_follow_up: {
+        Args: {
+          next_assignee?: string;
+          next_at?: string;
+          next_details?: string;
+          next_on?: string;
+          outcome: string;
+          target_follow_up: string;
+        };
+        Returns: undefined;
       };
       create_agency: {
         Args: { admin_display_name?: string; agency_name: string };
@@ -469,10 +637,32 @@ export type Database = {
         Args: { actor: string; agency: string; event_action: string };
         Returns: undefined;
       };
+      record_site_visit: {
+        Args: {
+          details?: string;
+          new_agent?: string;
+          new_at?: string;
+          new_on?: string;
+          result: string;
+          target_visit: string;
+        };
+        Returns: undefined;
+      };
       remove_agent: { Args: { target_user: string }; Returns: undefined };
       revoke_agent_invitation: {
         Args: { target_invitation: string };
         Returns: undefined;
+      };
+      save_follow_up: {
+        Args: {
+          assignee?: string;
+          details?: string;
+          due_at?: string;
+          due_on: string;
+          existing?: string;
+          target_customer: string;
+        };
+        Returns: string;
       };
       server_import_records: {
         Args: {

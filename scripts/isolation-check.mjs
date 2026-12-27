@@ -116,6 +116,50 @@ async function check() {
     "add to shortlist",
   );
 
+  ok(
+    await a.client.rpc("save_follow_up", {
+      target_customer: customer,
+      due_on: "2030-01-01",
+    }),
+    "add follow-up",
+  );
+  for (const [name, client] of [
+    ["agency B", b.client],
+    ["a user without an agency", outsider.client],
+  ])
+    assert.ok(
+      (
+        await client.rpc("save_follow_up", {
+          target_customer: customer,
+          due_on: "2030-02-01",
+        })
+      ).error,
+      `${name} added a follow-up to agency A's customer`,
+    );
+  ok(
+    await a.client.rpc("book_site_visit", {
+      target_customer: customer,
+      target_property: property,
+      visit_on: "2030-01-01",
+      visit_at: "10:00",
+    }),
+    "book visit",
+  );
+  for (const [name, client] of [
+    ["agency B", b.client],
+    ["a user without an agency", outsider.client],
+  ])
+    assert.ok(
+      (
+        await client.rpc("book_site_visit", {
+          target_customer: customer,
+          target_property: property,
+          visit_on: "2030-01-01",
+          visit_at: "11:00",
+        })
+      ).error,
+      `${name} booked a visit for agency A's customer`,
+    );
   // A real deletion, so agency A has a deletion record to protect.
   const gone = randomUUID();
   ok(
@@ -166,6 +210,8 @@ async function check() {
     "customer_requirements",
     "shortlists",
     "customer_deletions",
+    "follow_ups",
+    "site_visits",
   ];
   const viewers = [
     ["agency B", b.client],

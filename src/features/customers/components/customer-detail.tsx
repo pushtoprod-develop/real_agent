@@ -13,6 +13,8 @@ import {
 } from "@/features/properties/components/property-ui";
 import { formatDate } from "@/features/properties/format";
 import { useCustomer } from "../use-customers";
+import { CustomerVisits } from "@/features/visits/components/visit-list";
+import { FollowUpSection } from "@/features/follow-ups/components/follow-up-section";
 import { leadSources } from "../schema";
 import { CustomerForm } from "./customer-form";
 import {
@@ -120,6 +122,11 @@ export function CustomerDetail({
             ]}
           />
         </section>
+        <FollowUpSection customer={customer} />
+        <CustomerVisits
+          customer={customer}
+          properties={inventory.status === "ready" ? inventory.data : []}
+        />
         <section className={`${panel} p-5`}>
           <h2 className="mb-4 font-semibold">Property requirements</h2>
           {requirement ? (

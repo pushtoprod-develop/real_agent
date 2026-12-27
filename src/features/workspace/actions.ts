@@ -10,6 +10,10 @@ import {
 } from "@/features/properties/schema";
 import { duplicatePropertyMessage } from "@/features/properties/duplicates";
 import { duplicateCustomerMessage } from "@/features/customers/duplicates";
+import { followUpInput, followUpResult } from "@/features/follow-ups/schema";
+import { followUpOperation } from "@/features/follow-ups/server";
+import { bookingInput, outcomeInput } from "@/features/visits/schema";
+import { visitOperation } from "@/features/visits/server";
 import {
   customerInput,
   customerSchema,
@@ -36,6 +40,27 @@ const operationSchema = z.discriminatedUnion("type", [
     id: z.uuid(),
   }),
   z.object({ type: z.literal("customer-delete"), id: z.uuid() }),
+  z.object({ type: z.literal("team-list") }),
+  z.object({ type: z.literal("follow-up-list") }),
+  z.object({ type: z.literal("visit-list") }),
+  z.object({ type: z.literal("visit-book"), input: bookingInput }),
+  z.object({
+    type: z.literal("visit-record"),
+    id: z.uuid(),
+    input: outcomeInput,
+  }),
+  z.object({
+    type: z.literal("follow-up-save"),
+    customerId: z.uuid(),
+    input: followUpInput,
+    existing: z.uuid().optional(),
+  }),
+  z.object({
+    type: z.literal("follow-up-complete"),
+    id: z.uuid(),
+    result: followUpResult,
+    next: followUpInput.nullable(),
+  }),
   z.object({ type: z.literal("customer-create"), input: customerInput }),
   z.object({
     type: z.literal("customer-update"),
@@ -90,6 +115,41 @@ export async function workspaceAction(raw: Operation): Promise<Result> {
     };
   const agency = membership.agency_id;
   const input = parsed.data;
+  if (
+    input.type === "follow-up-list" ||
+    input.type === "follow-up-save" ||
+    input.type === "follow-up-complete"
+  )
+    return followUpOperation(client, agency, input);
+  if (
+    input.type === "visit-list" ||
+    input.type === "visit-book" ||
+    input.type === "visit-record"
+  )
+    return visitOperation(client, agency, input);
+  if (input.type === "team-list") {
+    const { data, error } = await client.rpc("list_agency_team");
+    const team = z
+      .object({
+        members: z.array(
+          z.object({
+            userId: z.uuid(),
+            email: z.string().nullable(),
+            displayName: z.string(),
+          }),
+        ),
+      })
+      .safeParse(data);
+    return error || !team.success
+      ? { ok: false, message: "The team could not be loaded." }
+      : {
+          ok: true,
+          data: team.data.members.map((member) => ({
+            id: member.userId,
+            name: member.displayName || member.email || "Agent",
+          })),
+        };
+  }
   if (input.type === "customer-delete") {
     if (membership.role !== "ADMIN")
       return {

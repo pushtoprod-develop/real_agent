@@ -15,10 +15,12 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
   let agentName: string | undefined;
   let agencyName: string | undefined;
   let isAdmin: boolean | undefined;
+  let userId: string | undefined;
   if (configured) {
     const client = await createSupabaseServerClient();
     const { data, error } = await client.auth.getClaims();
     if (error || !data?.claims?.sub) redirect("/login");
+    userId = data.claims.sub;
     email =
       typeof data.claims.email === "string" ? data.claims.email : undefined;
     const profile = await client
@@ -80,6 +82,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
       agentName={agentName}
       agencyName={agencyName}
       isAdmin={isAdmin}
+      userId={userId}
       signOutAction={configured ? signOut : undefined}
     >
       {children}
