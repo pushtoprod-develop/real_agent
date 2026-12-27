@@ -116,6 +116,48 @@ async function check() {
     "add to shortlist",
   );
 
+  // A real deletion, so agency A has a deletion record to protect.
+  const gone = randomUUID();
+  ok(
+    await service.rpc("server_save_customer", {
+      actor: a.id,
+      agency: agencyA,
+      record_id: gone,
+      customer_payload: { name: "Fictional leaver", phone: "+12025550198" },
+      requirement_payload: { city: "Pune" },
+      operation: "create",
+    }),
+    "save second customer",
+  );
+  ok(
+    await service.rpc("server_save_customer", {
+      actor: a.id,
+      agency: agencyA,
+      record_id: gone,
+      customer_payload: {},
+      requirement_payload: {},
+      operation: "archive",
+    }),
+    "archive second customer",
+  );
+  for (const [name, client] of [
+    ["agency B", b.client],
+    ["a user without an agency", outsider.client],
+  ])
+    assert.ok(
+      (
+        await client.rpc("delete_customer_permanently", {
+          target_customer: gone,
+        })
+      ).error,
+      `${name} deleted agency A's customer`,
+    );
+  ok(
+    await a.client.rpc("delete_customer_permanently", {
+      target_customer: gone,
+    }),
+    "delete customer",
+  );
   const tables = [
     "agencies",
     "agency_members",
@@ -123,6 +165,7 @@ async function check() {
     "customers",
     "customer_requirements",
     "shortlists",
+    "customer_deletions",
   ];
   const viewers = [
     ["agency B", b.client],

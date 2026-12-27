@@ -252,7 +252,7 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [ ] **Production:** confirm that a Google account without an agency reads no customer rows.
 - [ ] **Production:** test a restore into a separate restricted project. Storage photos are not part of database backups and need their own copy.
 - [ ] Turn on Google 2-Step Verification for agency admins, and MFA for Supabase, GitHub and hosting accounts.
-- [ ] Plan permanent customer deletion on request (DPDP Act). Customers can only be archived today.
+- [x] Permanent customer deletion on request (DPDP Act): see below.
 
 ## Property photo carousel (2026-12-27)
 
@@ -264,3 +264,11 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [x] Removed the admin JSON export: the `/api/export` route, its link on `/account` and its unit tests. Earlier export items in this plan no longer apply. The smoke check now tests anonymous access to `/api/import/template` instead.
 - [x] The database is unchanged, so no migration is needed. `security_events` keeps its past `EXPORT` entries.
 - [ ] The app no longer offers a copy of an agency's data, so the backup restore test above is the only recovery route.
+
+## Permanent customer deletion (2026-12-27)
+
+- [x] Agency admins can delete an archived customer for good. `delete_customer_permanently` (migration `20261227150000_permanent_customer_deletion.sql`) checks the role and the archived state, then removes the shortlist, requirements and customer in one transaction. `customer_deletions` keeps only the agency, who and when.
+- [x] SQL tests with two agencies (including a forced mid-delete failure), the HTTP isolation check, unit tests, and a phone-sized browser run against the local stack.
+- [ ] **Production:** apply the migration before deploying.
+- [ ] Database backups still hold deleted customers until they expire. Confirm the retention period with the client.
+- [ ] The unused `leads` table is not linked to customers, so deletion does not touch it.

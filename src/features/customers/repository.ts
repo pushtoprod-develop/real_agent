@@ -45,6 +45,8 @@ export interface CustomerRepository {
   update(id: string, input: CustomerInput): Promise<CustomerRecord>;
   archive(id: string): Promise<void>;
   restore(id: string): Promise<CustomerRecord>;
+  /** Permanent. Only an archived customer can be deleted. */
+  delete(id: string): Promise<void>;
   getActiveRequirement(id: string): Promise<Requirement | null>;
   updateRequirement(
     id: string,
@@ -281,6 +283,21 @@ function archive(id: string, archived: boolean) {
     return { ...existing, customer };
   });
 }
+function remove(id: string) {
+  return serializeDemoWrite(CUSTOMER_KEY, () => {
+    const data = read();
+    if (!get(data, id).customer.archivedAt)
+      throw new CustomerError(
+        "conflict",
+        "Archive this customer before deleting.",
+      );
+    write({
+      version: 1,
+      customers: data.customers.filter((item) => item.id !== id),
+      requirements: data.requirements.filter((item) => item.customerId !== id),
+    });
+  });
+}
 const demoCustomerRepository: CustomerRepository = {
   async list(query) {
     return serializeDemoWrite(CUSTOMER_KEY, () =>
@@ -308,6 +325,9 @@ const demoCustomerRepository: CustomerRepository = {
   },
   async restore(id) {
     return archive(id, false);
+  },
+  async delete(id) {
+    await remove(id);
   },
   async getActiveRequirement(id) {
     return serializeDemoWrite(CUSTOMER_KEY, () => {
@@ -385,6 +405,11 @@ export const customerRepository: CustomerRepository = {
           await invokeWorkspace({ type: "customer-restore", id }),
         )
       : demoCustomerRepository.restore(id);
+  },
+  async delete(id) {
+    if (isSupabaseWorkspace())
+      await invokeWorkspace({ type: "customer-delete", id });
+    else await demoCustomerRepository.delete(id);
   },
   async getActiveRequirement(id) {
     if (!isSupabaseWorkspace())

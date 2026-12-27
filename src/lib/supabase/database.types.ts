@@ -115,6 +115,35 @@ export type Database = {
         };
         Relationships: [];
       };
+      customer_deletions: {
+        Row: {
+          agency_id: string;
+          deleted_at: string;
+          deleted_by: string | null;
+          id: string;
+        };
+        Insert: {
+          agency_id: string;
+          deleted_at?: string;
+          deleted_by?: string | null;
+          id?: string;
+        };
+        Update: {
+          agency_id?: string;
+          deleted_at?: string;
+          deleted_by?: string | null;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customer_deletions_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       customer_requirements: {
         Row: {
           agency_id: string;
@@ -419,6 +448,10 @@ export type Database = {
       };
       decline_agency_invitation: {
         Args: { target_invitation: string };
+        Returns: undefined;
+      };
+      delete_customer_permanently: {
+        Args: { target_customer: string };
         Returns: undefined;
       };
       invite_agent: { Args: { invitee_email: string }; Returns: string };

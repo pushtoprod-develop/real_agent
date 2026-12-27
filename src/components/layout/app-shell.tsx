@@ -36,6 +36,7 @@ export function AppShell({
   email,
   agentName,
   agencyName,
+  isAdmin = !live,
   signOutAction,
 }: {
   children: ReactNode;
@@ -43,6 +44,8 @@ export function AppShell({
   email?: string;
   agentName?: string;
   agencyName?: string;
+  /** Hides admin-only controls. The server and database enforce the role. */
+  isAdmin?: boolean;
   signOutAction?: () => Promise<void>;
 }) {
   const pathname = usePathname();
@@ -119,6 +122,7 @@ export function AppShell({
         agencyName: agencyName ?? "Prime Properties",
         agentName: agentName ?? email ?? "Aarav Mehta",
         live,
+        isAdmin,
       }}
     >
       <div className="flex min-h-dvh">
