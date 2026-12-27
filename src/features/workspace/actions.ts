@@ -12,6 +12,8 @@ import { duplicatePropertyMessage } from "@/features/properties/duplicates";
 import { duplicateCustomerMessage } from "@/features/customers/duplicates";
 import { followUpInput, followUpResult } from "@/features/follow-ups/schema";
 import { followUpOperation } from "@/features/follow-ups/server";
+import { bookingInput, outcomeInput } from "@/features/visits/schema";
+import { visitOperation } from "@/features/visits/server";
 import {
   customerInput,
   customerSchema,
@@ -40,6 +42,13 @@ const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("customer-delete"), id: z.uuid() }),
   z.object({ type: z.literal("team-list") }),
   z.object({ type: z.literal("follow-up-list") }),
+  z.object({ type: z.literal("visit-list") }),
+  z.object({ type: z.literal("visit-book"), input: bookingInput }),
+  z.object({
+    type: z.literal("visit-record"),
+    id: z.uuid(),
+    input: outcomeInput,
+  }),
   z.object({
     type: z.literal("follow-up-save"),
     customerId: z.uuid(),
@@ -112,6 +121,12 @@ export async function workspaceAction(raw: Operation): Promise<Result> {
     input.type === "follow-up-complete"
   )
     return followUpOperation(client, agency, input);
+  if (
+    input.type === "visit-list" ||
+    input.type === "visit-book" ||
+    input.type === "visit-record"
+  )
+    return visitOperation(client, agency, input);
   if (input.type === "team-list") {
     const { data, error } = await client.rpc("list_agency_team");
     const team = z

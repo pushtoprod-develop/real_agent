@@ -18,6 +18,14 @@ import {
 import { useToday } from "@/features/follow-ups/use-today";
 import { useMembers } from "@/features/team/use-members";
 import { useSessionState } from "@/lib/use-session-state";
+import { useState } from "react";
+import type { Property } from "@/features/properties/schema";
+import { useVisits } from "@/features/visits/use-visits";
+import {
+  NextFollowUpOffer,
+  UpdateVisit,
+  VisitConfirmation,
+} from "@/features/visits/components/visit-actions";
 
 const groups: [Due, string][] = [
   ["overdue", "Overdue"],
@@ -35,12 +43,16 @@ type Entry = {
   actions: React.ReactNode;
 };
 
-/** What needs attention: follow-ups that are overdue, due today or coming up. */
+/** What needs attention: follow-ups and visits, overdue, today and coming up. */
 export function TodayList({
   customers,
+  properties = [],
 }: {
   customers: readonly CustomerRecord[];
+  properties?: readonly Property[];
 }) {
+  const visits = useVisits();
+  const [offer, setOffer] = useState<string>();
   const followUps = useFollowUps();
   const team = useMembers();
   const today = useToday();
@@ -85,6 +97,46 @@ export function TodayList({
             : [];
         })
       : [];
+  const listings = new Map(properties.map((item) => [item.id, item]));
+  if (visits.status === "ready")
+    for (const visit of visits.data) {
+      const customer = active.get(visit.customerId);
+      // A scheduled visit whose day has passed stays until it is recorded.
+      if (!customer || visit.outcome) continue;
+      const property = listings.get(visit.propertyId);
+      entries.push({
+        key: visit.id,
+        date: visit.date,
+        time: visit.time,
+        assigneeId: visit.agentId,
+        customer,
+        detail: property
+          ? `Site visit: ${property.title}, ${property.locality}`
+          : "Site visit",
+        actions: (
+          <>
+            <UpdateVisit
+              visit={visit}
+              customerName={customer.name}
+              onRecorded={setOffer}
+            />
+            <UpdateVisit
+              move
+              visit={visit}
+              customerName={customer.name}
+              onRecorded={setOffer}
+            />
+            {property && (
+              <VisitConfirmation
+                visit={visit}
+                customer={customer}
+                property={property}
+              />
+            )}
+          </>
+        ),
+      });
+    }
   const shown = entries
     .filter((item) => scope === "everyone" || item.assigneeId === team.userId)
     .sort(bySchedule);
@@ -98,11 +150,7 @@ export function TodayList({
         <h2 id="today-heading" className="text-lg font-semibold">
           Today
         </h2>
-        <div
-          role="group"
-          aria-label="Show follow-ups for"
-          className="flex gap-1"
-        >
+        <div role="group" aria-label="Show work for" className="flex gap-1">
           {(["mine", "everyone"] as const).map((value) => (
             <Button
               key={value}
@@ -128,17 +176,16 @@ export function TodayList({
           </button>
         </p>
       )}
-      {followUps.status === "loading" ? (
-        <p className="mt-3 text-sm text-muted-foreground">
-          Loading follow-ups…
-        </p>
-      ) : followUps.status === "error" ? (
+      {followUps.status === "loading" || visits.status === "loading" ? (
+        <p className="mt-3 text-sm text-muted-foreground">Loading…</p>
+      ) : followUps.status === "error" || visits.status === "error" ? (
         <p role="alert" className="mt-3 text-sm text-destructive">
-          Follow-ups could not be loaded.
+          Follow-ups and visits could not be loaded.
         </p>
       ) : shown.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
-          Nothing scheduled. Add a follow-up from a customer’s page.
+          Nothing scheduled. Add a follow-up or book a visit from a customer’s
+          page.
         </p>
       ) : (
         groups.map(([group, title]) => {
@@ -184,6 +231,13 @@ export function TodayList({
             </div>
           ) : null;
         })
+      )}
+      {offer && (
+        <NextFollowUpOffer
+          customerId={offer}
+          customerName={active.get(offer)?.name ?? "Customer"}
+          onClose={() => setOffer(undefined)}
+        />
       )}
     </section>
   );

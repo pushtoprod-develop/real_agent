@@ -280,3 +280,12 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [x] SQL tests with two agencies, the HTTP isolation check, unit tests, and a phone-sized browser run against the local stack with the device in another time zone.
 - [ ] **Production:** apply the migration before deploying.
 - [ ] Not checked on a physical phone. Phone notifications and repeating reminders are out of scope.
+
+## Site visits (2026-12-27)
+
+- [x] Book a visit from the customer page (shortlist or inventory), move, cancel and record the outcome, then offer the next follow-up. Migration `20261229090000_site_visits.sql`.
+- [x] Visits appear in the Today list and on the customer and property pages. Booking warns when the agent has another visit within an hour.
+- [x] WhatsApp confirmation drafts use only the property title, locality and city.
+- [x] SQL tests with two agencies, the HTTP isolation check, unit tests, and a phone-sized browser run against the local stack.
+- [ ] **Production:** apply the migration before deploying.
+- [ ] Not checked on a physical phone.

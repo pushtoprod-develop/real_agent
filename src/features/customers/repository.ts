@@ -20,6 +20,7 @@ import {
 
 import { duplicateCustomerMessage } from "./duplicates";
 import { removeDemoFollowUps } from "@/features/follow-ups/demo-store";
+import { removeDemoVisits } from "@/features/visits/demo-store";
 export const CUSTOMER_KEY = "propvia:customers:v1";
 const changeEvent = "propvia:customer-change";
 const stored = z.object({
@@ -298,6 +299,7 @@ function remove(id: string) {
       requirements: data.requirements.filter((item) => item.customerId !== id),
     });
     removeDemoFollowUps(id);
+    removeDemoVisits(id);
   });
 }
 const demoCustomerRepository: CustomerRepository = {
