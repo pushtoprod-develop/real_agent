@@ -145,7 +145,7 @@ function DeleteCustomer({
     <Confirm
       trigger="Delete permanently"
       title="Delete this customer permanently?"
-      description={`${customer.name}, their requirements and their shortlist will be deleted. This cannot be undone.`}
+      description={`${customer.name}, their requirements, shortlist and follow-ups will be deleted. This cannot be undone.`}
       actionLabel="Delete permanently"
       pendingLabel="Deleting…"
       compact={compact}
