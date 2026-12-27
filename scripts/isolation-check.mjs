@@ -116,6 +116,26 @@ async function check() {
     "add to shortlist",
   );
 
+  ok(
+    await a.client.rpc("save_follow_up", {
+      target_customer: customer,
+      due_on: "2030-01-01",
+    }),
+    "add follow-up",
+  );
+  for (const [name, client] of [
+    ["agency B", b.client],
+    ["a user without an agency", outsider.client],
+  ])
+    assert.ok(
+      (
+        await client.rpc("save_follow_up", {
+          target_customer: customer,
+          due_on: "2030-02-01",
+        })
+      ).error,
+      `${name} added a follow-up to agency A's customer`,
+    );
   // A real deletion, so agency A has a deletion record to protect.
   const gone = randomUUID();
   ok(
@@ -166,6 +186,7 @@ async function check() {
     "customer_requirements",
     "shortlists",
     "customer_deletions",
+    "follow_ups",
   ];
   const viewers = [
     ["agency B", b.client],

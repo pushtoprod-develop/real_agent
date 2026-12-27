@@ -35,6 +35,10 @@ Locality preferences use case and whitespace normalisation and BHK preferences u
 
 Only an agency admin can delete a customer, and only after archiving them. The browser-facing `delete_customer_permanently(target_customer)` function checks both and removes the shortlist, requirements and customer in one transaction. Direct table deletes remain revoked. `customer_deletions` records the agency, the admin and the time, and nothing about the customer; only that agency's admin can read it. Any new table holding customer data must reference `customers` with `on delete cascade`. Deleted data remains in database backups until they expire.
 
+## Follow-ups
+
+`follow_ups` holds a customer's next follow-up and the completed ones as history; a partial unique index allows one open row per customer. Members read their agency's rows and write only through `save_follow_up` (add or move) and `complete_follow_up` (result plus optional next date, in one transaction). Both refuse archived customers. `due_date` and `due_time` are India calendar values; the app computes "today" in `Asia/Kolkata`. The assignee must be a current member: removing an agent sets it to null. Deleting a customer cascades.
+
 ## Security events
 
 `security_events` records who started an import or invitation, for which agency and when. It never holds customer data. A row means the attempt was allowed, not that it finished. Server code calls `record_security_event(actor, agency, event_action)` with the server key before the action. The function requires an agency admin, limits each agency per hour (20 imports, 20 invitations) and raises `PT429` over the limit. The action stops if the event cannot be recorded. Clients cannot read or write the table, and the server key can only read it directly. The function and table still accept `EXPORT` because the log holds entries from the removed data export; no code records it now.

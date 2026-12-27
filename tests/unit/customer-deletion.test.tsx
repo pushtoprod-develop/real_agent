@@ -25,7 +25,13 @@ async function first() {
 function actions(record: CustomerRecord, isAdmin = true) {
   return render(
     <WorkspaceContext.Provider
-      value={{ agencyName: "A", agentName: "B", live: true, isAdmin }}
+      value={{
+        agencyName: "A",
+        agentName: "B",
+        live: true,
+        userId: "user",
+        isAdmin,
+      }}
     >
       <CustomerActions customer={record.customer} hasRequirement />
     </WorkspaceContext.Provider>,

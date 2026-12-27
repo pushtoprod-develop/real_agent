@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/loading-indicator";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { WorkspaceContext } from "@/features/workspace/context";
+import { DEMO_USER_ID } from "@/features/properties/constants";
 import { AppSidebar } from "./app-sidebar";
 import { navigation } from "./navigation";
 
@@ -37,6 +38,7 @@ export function AppShell({
   agentName,
   agencyName,
   isAdmin = !live,
+  userId = DEMO_USER_ID,
   signOutAction,
 }: {
   children: ReactNode;
@@ -46,6 +48,7 @@ export function AppShell({
   agencyName?: string;
   /** Hides admin-only controls. The server and database enforce the role. */
   isAdmin?: boolean;
+  userId?: string;
   signOutAction?: () => Promise<void>;
 }) {
   const pathname = usePathname();
@@ -123,6 +126,7 @@ export function AppShell({
         agentName: agentName ?? email ?? "Aarav Mehta",
         live,
         isAdmin,
+        userId,
       }}
     >
       <div className="flex min-h-dvh">
