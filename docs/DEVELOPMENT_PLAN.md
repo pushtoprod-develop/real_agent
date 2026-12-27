@@ -289,3 +289,8 @@ Pending: e2e run with a test brand, sample `public/brands/<slug>/` assets, updat
 - [x] SQL tests with two agencies, the HTTP isolation check, unit tests, and a phone-sized browser run against the local stack.
 - [x] **Production:** migration applied on 2026-12-27. The build that uses it is not deployed yet.
 - [ ] Not checked on a physical phone.
+
+## Slow list updates after saving (2026-12-27)
+
+- [x] Saved follow-ups and visits appeared only after many seconds, so they looked missing until a refresh. Each save made every view on the page reload, several times over, one request after another. A save now reloads only the lists it can change, identical requests share one call, and a tab ignores its own cross-tab message. Measured with 1 s added per request: follow-up 13 s to 2.3 s, visit 22 s to 5.4 s.
+- [ ] Not yet deployed or checked against production.

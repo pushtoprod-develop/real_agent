@@ -87,5 +87,5 @@ export const visitRepository = {
 };
 export const subscribeVisits = (reload: () => void) =>
   isSupabaseWorkspace()
-    ? subscribeWorkspace(reload)
+    ? subscribeWorkspace(reload, ["visit", "customer"])
     : subscribeDemoStorage(VISIT_KEY, visitEvent, reload);
