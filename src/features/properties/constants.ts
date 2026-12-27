@@ -26,3 +26,4 @@ export const canFurnish = (type: PropertyType) =>
 export const areaLabel = (type: PropertyType) =>
   type === "PLOT" ? "Land area" : "Carpet area";
 export const DEMO_AGENCY_ID = "749af96d-0fe6-468f-9a10-2e19654fc745";
+export const DEMO_USER_ID = "5b0f3a52-8a51-4a0e-9a2b-3c1d6c2f7e10";
